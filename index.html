@@ -43,6 +43,7 @@ h2{font-size:clamp(26px,3vw,34px);line-height:1.1;margin:0 0 16px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{background:#fff9e6;color:#1c1a16;font-size:15px;padding:6px 14px}
 .chip.more{background:none;border:2px solid #1c1a16;font-weight:600}
+.chip.b1{background:#14713f;color:#fff;font-weight:600}
 .chip[aria-pressed=true]{background:#1c1a16;color:#ffc83d}
 #hero svg{width:100%;height:auto;display:block}
 .opts{display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin-top:12px;font-size:14px}
@@ -134,7 +135,7 @@ body.playing #stage{display:block}body.playing #games,body.playing #prog,body.pl
 .dw .de{font-weight:600;font-size:19px;overflow-wrap:anywhere}
 .dw .k{font-size:14px;color:var(--mute)}
 .dw .tip{grid-column:1/-1;margin-top:4px;font-size:13px;padding:6px 10px}
-.rest{grid-column:1/-1;font-size:13px;color:var(--ok);font-weight:600;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}.rest button{font-size:13px;color:var(--ink)}
+.rest{grid-column:1/-1;font-size:13px;color:var(--ok);font-weight:600;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}.tagB1{background:#14713f;color:#fff;border-radius:8px;padding:1px 8px}.rest button{font-size:13px;color:var(--ink)}
 .lv{display:inline-block;width:8px;height:8px;border-radius:50%;margin-inline-end:4px}
 /* learn card */
 #learn{padding-bottom:0}#learn+#games{padding-top:clamp(20px,3vw,40px)}
@@ -2378,7 +2379,7 @@ Na?|აბა, როგორ ხარ?|👋|ყველაზე მოკ�
 
 const GAMES=[
 {id:'learn',name:'ახალი სიტყვები',hidden:true},
-{id:'flash',name:'ფლეშ ბარათები',d:'გადააბრუნე და შეაფასე. რაც იცოდი, 2 კვირა აღარ გამოჩნდება',c:'c0'},
+{id:'flash',name:'ფლეშ ბარათები',d:'გადააბრუნე და შეაფასე. რაც იცოდი, B1-ში გადავა და 2 კვირა აღარ გამოჩნდება',c:'c0'},
 {id:'listen',name:'მოსმენა',d:'მოუსმინე გერმანულ სიტყვას და გამოიცანი',c:'c2'},
 {id:'quiz',name:'ქვიზი',d:'4 პასუხიდან აირჩიე სწორი თარგმანი',c:'c1'},
 {id:'match',name:'დაწყვილება',d:'სწრაფად შეაერთე 6 წყვილი',c:'c3',low:true},
@@ -2412,7 +2413,7 @@ const bare=s=>s.replace(ART,'');
 const artMiss=(v,w)=>ART.test(w.de)&&norm(v.trim().replace(/^(der|die|das)\s+/i,''))===norm(bare(w.de));
 
 
-/* Saved form: S.w (one object per word) is packed into p:{word:[b (+10 while resting),due,s,c, FSRS fields…]}. unpack() also reads the older unpacked form. */
+/* Saved form: S.w (one object per word) is packed into p:{word:[b (+10 in the B1 category),due,s,c, FSRS fields…]}. unpack() also reads the older unpacked form. */
 const ST=['new','learning','review','learning'];
 const pack=()=>{const p={};for(const [k,x] of Object.entries(S.w)){const f=x.f,a=[x.b+(x.k?10:0),x.due,x.s,x.c];if(f)a.push(+(+f.stability).toFixed(4),+(+f.difficulty).toFixed(4),f.state,Date.parse(f.dueAt),f.lastReviewAt?Date.parse(f.lastReviewAt):0,f.reps,f.lapses,f.scheduledDays,f.learningStep,f.lastGrade||0);p[k]=a}return JSON.stringify(Object.assign({},S,{w:{},p}))};
 const unpack=t=>{const r=JSON.parse(t||'null');if(!r||!r.p)return r;r.w=r.w||{};for(const [k,a] of Object.entries(r.p)){const x={b:a[0]%10,due:a[1],s:a[2],c:a[3]};if(a[0]>=10)x.k=1;if(a.length>4)x.f={stability:a[4],difficulty:a[5],state:a[6],scheduleStatus:ST[a[6]],dueAt:new Date(a[7]).toISOString(),lastReviewAt:a[8]?new Date(a[8]).toISOString():null,cardId:k,reps:a[9],lapses:a[10],scheduledDays:a[11],learningStep:a[12],lastGrade:a[13]};r.w[k]=x}delete r.p;return r};
@@ -2424,13 +2425,17 @@ const buildAll=()=>{
  for(const [de,ka] of S.custom)ALL.push({de,ka,pic:'⭐',tip:'',t:'mine'});
 };
 const st=w=>S.w[w.de]||{b:0,due:0,s:0,c:0};
-/* A word marked "I knew it" on a flashcard rests for at least two weeks and stays out of every game until then. */
+/* A word marked "I knew it" on a flashcard gets s.k=1: it joins the B1 category (words the learner already knows),
+   rests for at least two weeks and stays out of every game until then. A wrong or unsure answer takes it out of B1.
+   Choosing the B1 category itself practises those words even while they rest. */
 const REST=14*864e5;
-const resting=w=>{const s=st(w);return !!s.k&&s.due>Date.now()};
+const isB1=w=>!!st(w).k;
+const resting=w=>isB1(w)&&st(w).due>Date.now();
+const inT=w=>S.topic==='all'||(S.topic==='b1'?isB1(w):w.t===S.topic);
 const active=()=>ALL.filter(w=>!resting(w));
-const inTopic=()=>active().filter(w=>S.topic==='all'||w.t===S.topic);
+const inTopic=()=>(S.topic==='b1'?ALL:active()).filter(inT);
 /* words to practise: the chosen topic, or every topic when it has fewer than min left */
-const pool=(min=1)=>{const p=inTopic();return p.length>=min?p:active()};
+const pool=(min=1)=>{const p=inTopic();return p.length>=(S.topic==='b1'?1:min)?p:active()};
 const weight=w=>{const s=st(w),now=Date.now();return 1+(5-s.b)*1.5+(s.s&&s.due<=now?4:0)+(s.s===0?1.5:0)};
 function pick(n,list=pool()){const out=[],src=list.slice();while(out.length<n&&src.length){let tot=src.reduce((a,w)=>a+weight(w),0),r=Math.random()*tot,i=0;for(;i<src.length-1;i++){r-=weight(src[i]);if(r<=0)break}out.push(src.splice(i,1)[0])}return out}
 const gloss=w=>w.ka.replace(/\(.*?\)/g,'').split(/[,;]/).map(x=>x.trim()).filter(Boolean);
@@ -2472,8 +2477,8 @@ function mark(w,ok,hard,grade){
  const g0=grade??(!ok?1:hard?2:3);
  let done=false;if(sch){try{review(s,g0);done=true}catch(e){}}
  if(!done){if(ok){s.b=hard?Math.max(1,s.b):Math.min(5,s.b+(g0===4?2:1))}else s.b=0;s.due=Date.now()+INT[s.b]}
- /* only flashcards pass a grade */
- if(grade>=3){s.k=1;s.due=Math.max(s.due,Date.now()+REST);s.b=Math.max(s.b,3);if(s.f)s.f.dueAt=new Date(s.due).toISOString()}else delete s.k;
+ /* only flashcards pass a grade; a right answer elsewhere keeps a B1 word in B1 */
+ if(grade>=3||(s.k&&ok&&!hard&&grade==null)){s.k=1;s.due=Math.max(s.due,Date.now()+REST);s.b=Math.max(s.b,3);if(s.f)s.f.dueAt=new Date(s.due).toISOString()}else delete s.k;
  S.w[w.de]=s;
  const t=today();if(S.streak.last!==t){const y=new Date();y.setDate(y.getDate()-1);const ys=y.getFullYear()+'-'+String(y.getMonth()+1).padStart(2,'0')+'-'+String(y.getDate()).padStart(2,'0');S.streak.n=S.streak.last===ys?S.streak.n+1:1;S.streak.last=t}
  const g=ok?10:2;S.xp+=g;if(sess){sess.xp+=g;if(!ok&&!sess.miss.includes(w))sess.miss.push(w)}
@@ -2492,9 +2497,10 @@ function renderHome(){
  const now=Date.now(),known=ALL.filter(w=>st(w).b>=3).length,due=ALL.filter(w=>{const s=st(w);return s.s&&s.due<=now}).length;
  const streak=S.streak.last===today()||(()=>{const y=new Date();y.setDate(y.getDate()-1);return S.streak.last===y.getFullYear()+'-'+String(y.getMonth()+1).padStart(2,'0')+'-'+String(y.getDate()).padStart(2,'0')})()?S.streak.n:0;
  $('#stats').innerHTML=[[S.xp,'ქულა (XP)'],[streak,'დღე ზედიზედ'],[known+' / '+ALL.length,'ნასწავლი სიტყვა'],[due,'გასამეორებელი']].map(([b,s])=>`<div class="stat"><b>${esc(b)}</b><span>${s}</span></div>`).join('');renderWeek(streak);
- const tps=[{id:'all',name:'ყველა თემა'},...TOPICS,...(S.custom.length?[{id:'mine',name:'ჩემი სიტყვები'}]:[])];
- const vis=moreT?tps:tps.filter((t,i)=>i<7||t.id===S.topic);
- $('#topics').innerHTML=vis.map(t=>`<button class="chip" data-topic="${t.id}" aria-pressed="${S.topic===t.id}">${esc(t.name)}</button>`).join('')+`<button class="chip more" id="moreT" aria-expanded="${moreT}">${moreT?'ნაკლები თემა ▴':'ყველა თემის ჩვენება ('+(tps.length-1)+') ▾'}</button>`;
+ const b1n=ALL.filter(isB1).length;
+ const tps=[{id:'all',name:'ყველა თემა'},{id:'b1',name:'✓ B1 · უკვე ვიცი ('+b1n+')'},...TOPICS,...(S.custom.length?[{id:'mine',name:'ჩემი სიტყვები'}]:[])];
+ const vis=moreT?tps:tps.filter((t,i)=>i<8||t.id===S.topic);
+ $('#topics').innerHTML=vis.map(t=>`<button class="chip ${t.id==='b1'?'b1':''}" data-topic="${t.id}" aria-pressed="${S.topic===t.id}">${esc(t.name)}</button>`).join('')+`<button class="chip more" id="moreT" aria-expanded="${moreT}">${moreT?'ნაკლები თემა ▴':'ყველა თემის ჩვენება ('+(tps.length-2)+') ▾'}</button>`;
  $('#gameGrid').innerHTML=GAMES.filter(g=>!g.hidden&&S.set[g.id]!==false&&!(g.id==='listen'&&!S.set.audio)).map(g=>{const b=S.best[g.id];return `<button class="game ${g.c}" data-game="${g.id}"><svg viewBox="0 0 64 64" aria-hidden="true">${ICONS[g.id]}</svg><b>${g.name}</b><span>${g.d}</span><em>${b==null?'ჯერ არ გითამაშია':'რეკორდი: '+b+(g.low?' წმ':'')}</em></button>`}).join('');
  const tl=[...TOPICS,...(S.custom.length?[{id:'mine',name:'ჩემი სიტყვები'}]:[])];
  const begun=tl.filter(t=>ALL.some(w=>w.t===t.id&&st(w).s));
@@ -2515,13 +2521,13 @@ function renderPath(){
  $('#pathList').innerHTML=tl.map((t,i)=>{const ws=ALL.filter(w=>w.t===t.id),p=ws.length?Math.round(ws.reduce((a,w)=>a+st(w).b,0)/(ws.length*5)*100):0,x=xs[i%4],nx=xs[(i+1)%4];
   return `<div class="pr"><div class="n" style="padding-left:${x}%"><button class="node ${S.topic===t.id?'cur':''}" data-path="${t.id}"><span class="ring" style="--p:${p}"><span>${esc(ws[0]?.pic||'⭐')}</span>${p>=80?'<span class="ck">✓</span>':''}</span><span><b>${esc(t.name)}</b><small>${ws.length} სიტყვა · ${p}%</small></span></button></div>${i<tl.length-1?`<svg class="conn" viewBox="0 0 100 46" preserveAspectRatio="none" aria-hidden="true"><path d="M${x+5} 0 C${x+5} 30 ${nx+5} 16 ${nx+5} 46"/></svg>`:''}</div>`}).join('');
 }
-const newOf=()=>{const p=S.topic==='all'?ALL:ALL.filter(w=>w.t===S.topic);return p.filter(w=>st(w).s===0)};
+const newOf=()=>{return ALL.filter(inT).filter(w=>st(w).s===0)};
 function renderLearn(){
  const nw=newOf(),now=Date.now(),due=ALL.filter(w=>{const s=st(w);return s.s&&s.due<=now}).length;
- const tn=S.topic==='all'?'ყველა თემა':(TOPICS.find(t=>t.id===S.topic)?.name||'ჩემი სიტყვები');
+ const tn=S.topic==='all'?'ყველა თემა':S.topic==='b1'?'B1 · უკვე ვიცი':(TOPICS.find(t=>t.id===S.topic)?.name||'ჩემი სიტყვები');
  const k=Math.min(S.set.nw||5,nw.length),next=nw.slice(0,k);
  let nxt='';if(!nw.length){const t=TOPICS.find(t=>ALL.some(w=>w.t===t.id&&st(w).s===0));if(t)nxt=`<button class="go" data-next="${t.id}">შემდეგი თემა: ${esc(t.name)} →</button>`}
- $('#lc').innerHTML=`<div><h2>ისწავლე ახალი სიტყვები</h2><p>${esc(tn)} · ${nw.length?'დარჩა '+nw.length+' ახალი სიტყვა':'ამ თემაში ყველა სიტყვა უკვე ნანახია'}. ჯერ გაეცნობი სიტყვებს სურათით და ხმით, მერე მოკლე ტესტებით დაიმახსოვრებ.</p>
+ $('#lc').innerHTML=`<div><h2>ისწავლე ახალი სიტყვები</h2><p>${esc(tn)} · ${nw.length?'დარჩა '+nw.length+' ახალი სიტყვა':S.topic==='b1'?'აქ ინახება სიტყვები, რომლებიც ბარათზე „ვიცოდი“-თი მონიშნე':'ამ თემაში ყველა სიტყვა უკვე ნანახია'}. ჯერ გაეცნობი სიტყვებს სურათით და ხმით, მერე მოკლე ტესტებით დაიმახსოვრებ.</p>
  <div class="btns">${nw.length?`<button class="go" id="goLearn">დაიწყე: ${k} სიტყვა</button>`:nxt}${due?`<button class="rv2" id="goRev">გაიმეორე ${due} სიტყვა</button>`:''}</div></div>
  <div class="nw">${next.map(w=>`<div><i>${esc(w.pic)}</i><b lang="de">${esc(w.de)}</b><small>${esc(w.ka)}</small></div>`).join('')}</div>`;
  $('#goLearn')&&($('#goLearn').onclick=()=>start('learn'));
@@ -2542,9 +2548,9 @@ $('#ytLinks').innerHTML=YT.map(([k,q])=>`<a class="chip" href="https://www.youtu
 let dictN=60;
 function renderDict(){
  const q=norm($('#dictQ').value||'');const col=['#c9c2b0','#e23d3d','#f59e0b','#eab308','#3b82f6','#16a34a'];
- const list=(q||S.topic==='all'?ALL:ALL.filter(w=>w.t===S.topic)).filter(w=>!q||norm(w.de).includes(q)||w.ka.toLowerCase().includes(q));
+ const list=(q?ALL:ALL.filter(inT)).filter(w=>!q||norm(w.de).includes(q)||w.ka.toLowerCase().includes(q));
  $('#dictC').textContent=list.length+' სიტყვა';const left=list.length-dictN;$('#dictM').hidden=left<=0;$('#dictM').textContent='კიდევ აჩვენე (დარჩა '+left+')';
- $('#dgrid').innerHTML=list.slice(0,dictN).map(w=>`<div class="dw"><span class="p">${esc(w.pic)}</span><span class="de" lang="de"><i class="lv" style="background:${col[st(w).b]}" title="დონე ${st(w).b}"></i>${esc(w.de)}</span><button class="say" data-say="${esc(w.de)}" aria-label="მოისმინე ${esc(w.de)}">▶</button><span class="k">${esc(w.ka)}</span>${resting(w)?`<div class="rest">✓ ვიცი, დაბრუნდება ${day(new Date(st(w).due))} <button data-back="${esc(w.de)}">ახლავე დააბრუნე</button></div>`:''}${w.tip?`<div class="tip">${esc(w.tip)}</div>`:''}</div>`).join('')||'<p>ვერაფერი მოიძებნა.</p>';
+ $('#dgrid').innerHTML=list.slice(0,dictN).map(w=>`<div class="dw"><span class="p">${esc(w.pic)}</span><span class="de" lang="de"><i class="lv" style="background:${col[st(w).b]}" title="დონე ${st(w).b}"></i>${esc(w.de)}</span><button class="say" data-say="${esc(w.de)}" aria-label="მოისმინე ${esc(w.de)}">▶</button><span class="k">${esc(w.ka)}</span>${isB1(w)?`<div class="rest"><b class="tagB1">B1</b> ვიცი${resting(w)?', გამეორება '+day(new Date(st(w).due)):', გასამეორებელია'} <button data-back="${esc(w.de)}">ამოიღე B1-დან</button></div>`:''}${w.tip?`<div class="tip">${esc(w.tip)}</div>`:''}</div>`).join('')||(S.topic==='b1'&&!q?'<p>B1 ჯერ ცარიელია. ფლეშ ბარათზე დააჭირე „ვიცოდი“-ს და სიტყვა აქ გადმოვა.</p>':'<p>ვერაფერი მოიძებნა.</p>');
 }
 $('#dictQ').addEventListener('input',()=>{dictN=60;renderDict()});
 $('#dgrid').addEventListener('click',e=>{const b=e.target.closest('[data-back]');if(!b)return;const x=S.w[b.dataset.back];delete x.k;x.due=Date.now();if(x.f)x.f.dueAt=new Date(x.due).toISOString();saveLocal();renderHome()});
@@ -2564,7 +2570,8 @@ function clearT(){timers.forEach(clearTimeout);timers.forEach(clearInterval);tim
 function home(){clearT();document.body.classList.remove('playing');sess=null;renderHome();$('#games').scrollIntoView({block:'start'})}
 function start(id){clearT();const g=GAMES.find(x=>x.id===id);sess={id,xp:0,score:0,miss:[],n:0,total:0};document.body.classList.add('playing');$('#gName').textContent=g.name;score();if(id==='learn'||inTopic().length)G[id]();else allKnown(id);$('#stage').scrollIntoView({block:'start'})}
 function allKnown(id){
- const ws=ALL.filter(w=>S.topic==='all'||w.t===S.topic),d=new Date(Math.min(...ws.map(w=>st(w).due))),more=active().length>0;
+ const ws=ALL.filter(inT);if(!ws.length){B().innerHTML='<div class="board"><p><b>B1 ჯერ ცარიელია.</b><br>ფლეშ ბარათზე დააჭირე „ვიცოდი“-ს და სიტყვა აქ გადმოვა.</p><div class="row"><button class="pri" id="toHome">უკან</button></div></div>';$('#toHome').onclick=home;return}
+ const d=new Date(Math.min(...ws.map(w=>st(w).due))),more=active().length>0;
  B().innerHTML=`<div class="board"><div class="pic">🎉</div><p><b>აქ ყველა სიტყვა იცი!</b><br>პირველი მათგანი ${day(d)} დაბრუნდება გასამეორებლად.</p><div class="row">${more?'<button class="pri" id="allT">ითამაშე სხვა თემებით</button>':''}<button id="toHome">უკან</button></div></div>`;
  $('#toHome').onclick=home;if(more)$('#allT').onclick=()=>{S.topic='all';saveLocal();start(id)};
 }
@@ -2628,7 +2635,7 @@ G.flash=()=>{
    B().innerHTML=progress()+`<div class="board flip" id="card" tabindex="0" role="button" aria-label="გადააბრუნე"><div class="pic">${esc(w.pic)}</div>`+
    (dir==='de'?`<div class="word de" lang="de">${esc(w.de)}</div>${open?`<div class="word" style="font-size:26px">${esc(w.ka)}</div>`:''}`:`<div class="word">${esc(w.ka)}</div>${open?`<div class="word de" lang="de" style="color:var(--blue)">${esc(w.de)}</div>`:''}`)+
    `<div class="row" style="margin-top:6px">${dir==='de'||open?sayBtn(w.de):''}</div>`+
-   (open?(hasTip(w)?tipHtml(w):'')+`<div class="row">${[[1,'dan','არ ვიცოდი'],[2,'','თითქმის ვიცი'],[3,'okb','ვიცოდი'],[4,'pri','ადვილია']].map(([g,c,t])=>`<button class="${c}" data-r="${g}">${t}<small style="display:block;font-size:13px;opacity:.85">${nextIn(w,g)}</small></button>`).join('')}</div>`:`<p class="sub">დააჭირე ბარათს, რომ გადააბრუნო</p>`)+
+   (open?(hasTip(w)?tipHtml(w):'')+`<div class="row">${[[1,'dan','არ ვიცოდი'],[2,'','თითქმის ვიცი'],[3,'okb','ვიცოდი'],[4,'pri','ადვილია']].map(([g,c,t])=>`<button class="${c}" data-r="${g}">${t}<small style="display:block;font-size:13px;opacity:.85">${g>=3?'B1 · ':''}${nextIn(w,g)}</small></button>`).join('')}</div>`:`<p class="sub">დააჭირე ბარათს, რომ გადააბრუნო</p>`)+
    `</div><div class="row"><button id="dirB">${dir==='de'?'მიმართულება: გერმანული → ქართული':'მიმართულება: ქართული → გერმანული'}</button></div>`;
    $('#card').onclick=e=>{if(e.target.closest('button'))return;if(!open){open=true;if(S.auto)speak(w.de);draw()}};
    $('#card').onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&!open){e.preventDefault();open=true;if(S.auto)speak(w.de);draw()}};
