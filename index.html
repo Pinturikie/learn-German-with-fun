@@ -163,7 +163,7 @@ body.playing #stage{display:block}body.playing #games,body.playing #prog,body.pl
 .node .ring::before{content:"";position:absolute;inset:7px;border-radius:50%;background:var(--panel)}
 .node .ring span{position:relative}
 .node .ck{position:absolute;right:-2px;bottom:-2px;width:28px;height:28px;border-radius:50%;background:var(--ok);color:#fff;display:grid;place-items:center;font-size:16px;font-weight:700}
-.node b{display:block;font-size:19px}.node small{color:var(--mute);font-size:14px}
+.node b{display:block;font-size:19px;overflow-wrap:break-word}.node small{color:var(--mute);font-size:14px}
 .node.cur .ring{box-shadow:0 0 0 4px var(--blue)}
 .pr{position:relative}
 .pr .n{display:flex}
@@ -2537,11 +2537,13 @@ function renderWeek(streak){const n=Math.min(7,streak);$('#week').innerHTML=Arra
 const topicPct=t=>{const ws=ALL.filter(w=>w.t===t.id);return ws.length?Math.round(ws.reduce((a,w)=>a+st(w).b,0)/(ws.length*5)*100):0};
 let moreP=false;
 function renderPath(){
- const xs=[8,40,66,40];const every=[...TOPICS,...(S.custom.length?[{id:'mine',name:'ჩემი სიტყვები'}]:[])];
+ /* narrow screens: pull the winding path in so every name keeps about 175px; c = centre of the 84px ring in % */
+ const W=$('#pathList').clientWidth||innerWidth*.9,k=Math.max(.12,Math.min(1,(W-273)/(W*.66))),c=4200/W;
+ const xs=[8,40,66,40].map(x=>x*k);const every=[...TOPICS,...(S.custom.length?[{id:'mine',name:'ჩემი სიტყვები'}]:[])];
  const from=Math.max(0,Math.min(every.findIndex(t=>topicPct(t)<80),every.length-10)),tl=moreP?every:every.slice(from,from+10);
  $('#pathM').textContent=moreP?'ნაკლების ჩვენება ▴':'მთელი გზის ჩვენება ('+every.length+' თემა) ▾';
  $('#pathList').innerHTML=tl.map((t,i)=>{const ws=ALL.filter(w=>w.t===t.id),p=ws.length?Math.round(ws.reduce((a,w)=>a+st(w).b,0)/(ws.length*5)*100):0,x=xs[i%4],nx=xs[(i+1)%4];
-  return `<div class="pr"><div class="n" style="padding-left:${x}%"><button class="node ${S.topic===t.id?'cur':''}" data-path="${t.id}"><span class="ring" style="--p:${p}"><span>${esc(ws[0]?.pic||'⭐')}</span>${p>=80?'<span class="ck">✓</span>':''}</span><span><b>${esc(t.name)}</b><small>${favT.has(t.id)?'♥ '+favT.get(t.id)+' / ':''}${ws.length} სიტყვა · ${p}%</small></span></button></div>${i<tl.length-1?`<svg class="conn" viewBox="0 0 100 46" preserveAspectRatio="none" aria-hidden="true"><path d="M${x+5} 0 C${x+5} 30 ${nx+5} 16 ${nx+5} 46"/></svg>`:''}</div>`}).join('');
+  return `<div class="pr"><div class="n" style="padding-left:${x}%"><button class="node ${S.topic===t.id?'cur':''}" data-path="${t.id}"><span class="ring" style="--p:${p}"><span>${esc(ws[0]?.pic||'⭐')}</span>${p>=80?'<span class="ck">✓</span>':''}</span><span><b>${esc(t.name)}</b><small>${favT.has(t.id)?'♥ '+favT.get(t.id)+' / ':''}${ws.length} სიტყვა · ${p}%</small></span></button></div>${i<tl.length-1?`<svg class="conn" viewBox="0 0 100 46" preserveAspectRatio="none" aria-hidden="true"><path d="M${x+c} 0 C${x+c} 30 ${nx+c} 16 ${nx+c} 46"/></svg>`:''}</div>`}).join('');
 }
 const newOf=()=>{return ALL.filter(inT).filter(w=>st(w).s===0&&!skipped(w))};
 function renderLearn(){
@@ -2564,6 +2566,7 @@ function renderSet(){
 }
 $('#setBox').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;S.set[b.parentElement.dataset.set]=+b.dataset.v;saveLocal();renderHome()});
 $('#setBox').addEventListener('change',e=>{const t=e.target.dataset.tg;if(!t)return;S.set[t]=e.target.checked;saveLocal();renderHome()});
+let pathW=innerWidth;addEventListener('resize',()=>{if(innerWidth!==pathW&&!sess){pathW=innerWidth;renderPath()}});
 $('#pathM').addEventListener('click',()=>{moreP=!moreP;renderPath()});
 $('#pathList').addEventListener('click',e=>{const b=e.target.closest('[data-path]');if(!b)return;S.topic=b.dataset.path;saveLocal();renderHome();start('flash')});
 const YT=[['სამსახური და გასაუბრება','Vorstellungsgespräch Deutsch B2 C1'],['უწყებები','Deutsch lernen Behörde Ausländeramt Gespräch'],['დებატები','Debatte Deutsch C1 argumentieren Redemittel'],['პოლიტიკა','Bundestag einfach erklärt'],['მეცნიერება','Klimawandel einfach erklärt deutsch'],['Nomen-Verb-Verbindungen','Nomen-Verb-Verbindungen C1 Deutsch'],['იდიომები','deutsche Redewendungen Muttersprachler erklären']];
