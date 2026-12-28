@@ -44,6 +44,7 @@ h2{font-size:clamp(26px,3vw,34px);line-height:1.1;margin:0 0 16px}
 .chip{background:#fff9e6;color:#1c1a16;font-size:15px;padding:6px 14px}
 .chip.more{background:none;border:2px solid #1c1a16;font-weight:600}
 .chip.b1{background:#14713f;color:#fff;font-weight:600}
+.chip.b2{background:#b92d2d;color:#fff;font-weight:600}
 .chip[aria-pressed=true]{background:#1c1a16;color:#ffc83d}
 #hero svg{width:100%;height:auto;display:block}
 .opts{display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin-top:12px;font-size:14px}
@@ -2426,26 +2427,31 @@ const unpack=t=>{const r=JSON.parse(t||'null');if(!r||!r.p)return r;r.w=r.w||{};
 let S={v:1,w:{},xp:0,streak:{last:'',n:0},best:{},topic:'all',custom:[],h:{},slow:false,auto:true,updated:0,set:{nw:5,n:10,speed:60,audio:true,preview:true,build:true,type:true}};
 let ALL=[];
 /* Hearted words: S.h={word:1}. A topic with at least one heart is studied through its hearted words only;
-   skipped() words stay out of every game and lesson. The B1 category ignores hearts. */
+   skipped() words stay out of every game and lesson. The B1 category ignores hearts.
+   The B2 category is every hearted word that is not in B1: hearting a B1 word takes it out of B1. */
 let favT=new Map();
 const isFav=w=>!!S.h[w.de];
 const favScan=()=>{favT=new Map();for(const w of ALL)if(isFav(w))favT.set(w.t,(favT.get(w.t)||0)+1)};
 const skipped=w=>favT.has(w.t)&&!isFav(w);
-const focused=()=>favT.has(S.topic);
+const focused=()=>S.topic==='b2'||favT.has(S.topic);
 const buildAll=()=>{
  ALL=[];
  for(const t of TOPICS)for(const ln of t.words.trim().split('\n')){const [de,ka,pic,tip]=ln.split('|');ALL.push({de,ka,pic,tip:tip||'',t:t.id})}
  for(const [de,ka] of S.custom)ALL.push({de,ka,pic:'⭐',tip:'',t:'mine'});
  favScan();
+ /* once: words hearted before the B2 category existed leave B1 too */
+ if(!S.m2){for(const de in S.h)if(S.w[de]?.k)unB1(S.w[de]);S.m2=1}
 };
+const unB1=x=>{delete x.k;x.due=Date.now();if(x.f)x.f.dueAt=new Date(x.due).toISOString()};
 const st=w=>S.w[w.de]||{b:0,due:0,s:0,c:0};
 /* A word marked "I knew it" on a flashcard gets s.k=1: it joins the B1 category (words the learner already knows),
    rests for at least two weeks and stays out of every game until then. A wrong or unsure answer takes it out of B1.
    Choosing the B1 category itself practises those words even while they rest. */
 const REST=14*864e5;
 const isB1=w=>!!st(w).k;
+const isB2=w=>isFav(w)&&!isB1(w);
 const resting=w=>isB1(w)&&st(w).due>Date.now();
-const inT=w=>S.topic==='all'||(S.topic==='b1'?isB1(w):w.t===S.topic);
+const inT=w=>S.topic==='all'||(S.topic==='b1'?isB1(w):S.topic==='b2'?isB2(w):w.t===S.topic);
 const active=()=>ALL.filter(w=>!resting(w)&&!skipped(w));
 const inTopic=()=>(S.topic==='b1'?ALL:active()).filter(inT);
 /* words to practise: the chosen topic, or every topic when it has fewer than min left */
@@ -2475,10 +2481,11 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(
 /* ---- hearts ---- */
 const favBtn=w=>`<button type="button" class="fav" data-fav="${esc(w.de)}" aria-pressed="${isFav(w)}" aria-label="მონიშნე სასწავლად: ${esc(w.de)}" title="მონიშნე სასწავლად"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5C5 15.5 2.5 12 2.5 8.5a4.9 4.9 0 0 1 9.5-1.7 4.9 4.9 0 0 1 9.5 1.7c0 3.5-2.5 7-9.5 12z"/></svg></button>`;
 document.addEventListener('click',e=>{const b=e.target.closest('[data-fav]');if(!b)return;
- const de=b.dataset.fav;if(S.h[de])delete S.h[de];else S.h[de]=1;favScan();saveLocal();b.setAttribute('aria-pressed',!!S.h[de]);
+ const de=b.dataset.fav;const was=S.w[de]?.k;if(S.h[de])delete S.h[de];else{S.h[de]=1;if(was)unB1(S.w[de])}favScan();saveLocal();b.setAttribute('aria-pressed',!!S.h[de]);
  if(sess)return;
  /* the lesson card above changes height: keep the tapped word where it was */
- const y=b.getBoundingClientRect().top;renderHome(true);scrollBy({top:b.getBoundingClientRect().top-y,behavior:'instant'})});
+ const y=b.getBoundingClientRect().top;renderHome(!(was&&S.h[de]));
+ const nb=b.isConnected?b:[...document.querySelectorAll('#dgrid [data-fav]')].find(x=>x.dataset.fav===de);if(nb){scrollBy({top:nb.getBoundingClientRect().top-y,behavior:'instant'});nb.focus({preventScroll:true})}});
 
 /* ---- scoring ---- */
 let sess=null;
@@ -2519,10 +2526,10 @@ function renderHome(keepDict){
  const now=Date.now(),known=ALL.filter(w=>st(w).b>=3).length,due=ALL.filter(w=>{const s=st(w);return s.s&&s.due<=now&&!skipped(w)}).length;
  const streak=S.streak.last===today()||(()=>{const y=new Date();y.setDate(y.getDate()-1);return S.streak.last===y.getFullYear()+'-'+String(y.getMonth()+1).padStart(2,'0')+'-'+String(y.getDate()).padStart(2,'0')})()?S.streak.n:0;
  $('#stats').innerHTML=[[S.xp,'ქულა (XP)'],[streak,'დღე ზედიზედ'],[known+' / '+ALL.length,'ნასწავლი სიტყვა'],[due,'გასამეორებელი']].map(([b,s])=>`<div class="stat"><b>${esc(b)}</b><span>${s}</span></div>`).join('');renderWeek(streak);
- const b1n=ALL.filter(isB1).length;
- const tps=[{id:'all',name:'ყველა თემა'},{id:'b1',name:'✓ B1 · უკვე ვიცი ('+b1n+')'},...TOPICS,...(S.custom.length?[{id:'mine',name:'ჩემი სიტყვები'}]:[])];
- const vis=moreT?tps:tps.filter((t,i)=>i<8||t.id===S.topic);
- $('#topics').innerHTML=vis.map(t=>`<button class="chip ${t.id==='b1'?'b1':''}" data-topic="${t.id}" aria-pressed="${S.topic===t.id}">${esc(t.name)}</button>`).join('')+`<button class="chip more" id="moreT" aria-expanded="${moreT}">${moreT?'ნაკლები თემა ▴':'ყველა თემის ჩვენება ('+(tps.length-2)+') ▾'}</button>`;
+ const b1n=ALL.filter(isB1).length,b2n=ALL.filter(isB2).length;
+ const tps=[{id:'all',name:'ყველა თემა'},{id:'b1',name:'✓ B1 · უკვე ვიცი ('+b1n+')'},{id:'b2',name:'♥ B2 · უნდა ვისწავლო ('+b2n+')'},...TOPICS,...(S.custom.length?[{id:'mine',name:'ჩემი სიტყვები'}]:[])];
+ const vis=moreT?tps:tps.filter((t,i)=>i<9||t.id===S.topic);
+ $('#topics').innerHTML=vis.map(t=>`<button class="chip ${t.id==='b1'||t.id==='b2'?t.id:''}" data-topic="${t.id}" aria-pressed="${S.topic===t.id}">${esc(t.name)}</button>`).join('')+`<button class="chip more" id="moreT" aria-expanded="${moreT}">${moreT?'ნაკლები თემა ▴':'ყველა თემის ჩვენება ('+(tps.length-3)+') ▾'}</button>`;
  $('#gameGrid').innerHTML=GAMES.filter(g=>!g.hidden&&S.set[g.id]!==false&&!(g.id==='listen'&&!S.set.audio)).map(g=>{const b=S.best[g.id];return `<button class="game ${g.c}" data-game="${g.id}"><svg viewBox="0 0 64 64" aria-hidden="true">${ICONS[g.id]}</svg><b>${g.name}</b><span>${g.d}</span><em>${b==null?'ჯერ არ გითამაშია':'რეკორდი: '+b+(g.low?' წმ':'')}</em></button>`}).join('');
  const tl=[...TOPICS,...(S.custom.length?[{id:'mine',name:'ჩემი სიტყვები'}]:[])];
  const begun=tl.filter(t=>ALL.some(w=>w.t===t.id&&st(w).s));
@@ -2548,11 +2555,11 @@ function renderPath(){
 const newOf=()=>{return ALL.filter(inT).filter(w=>st(w).s===0&&!skipped(w))};
 function renderLearn(){
  const nw=newOf(),now=Date.now(),due=ALL.filter(w=>{const s=st(w);return s.s&&s.due<=now&&!skipped(w)&&(!focused()||inT(w))}).length;
- const tn=S.topic==='all'?'ყველა თემა':S.topic==='b1'?'B1 · უკვე ვიცი':(TOPICS.find(t=>t.id===S.topic)?.name||'ჩემი სიტყვები');
+ const tn=S.topic==='all'?'ყველა თემა':S.topic==='b1'?'B1 · უკვე ვიცი':S.topic==='b2'?'♥ B2 · უნდა ვისწავლო':(TOPICS.find(t=>t.id===S.topic)?.name||'ჩემი სიტყვები');
  const k=Math.min(S.set.nw||5,nw.length),next=nw.slice(0,k);
  let nxt='';if(!nw.length){const t=TOPICS.find(t=>ALL.some(w=>w.t===t.id&&st(w).s===0&&!skipped(w)));if(t)nxt=`<button class="go" data-next="${t.id}">შემდეგი თემა: ${esc(t.name)} →</button>`}
- $('#lc').innerHTML=`<div><h2>ისწავლე ახალი სიტყვები</h2><p>${esc(tn)}${focused()?' · ♥ მონიშნული: '+favT.get(S.topic):''} · ${nw.length?'დარჩა '+nw.length+' ახალი სიტყვა':S.topic==='b1'?'აქ ინახება სიტყვები, რომლებიც ბარათზე „ვიცოდი“-თი მონიშნე':focused()?'ყველა მონიშნული სიტყვა უკვე ნანახია':'ამ თემაში ყველა სიტყვა უკვე ნანახია'}. ჯერ გაეცნობი სიტყვებს სურათით და ხმით, მერე მოკლე ტესტებით დაიმახსოვრებ.</p>
- <div class="btns">${nw.length?`<button class="go" id="goLearn">დაიწყე: ${k} სიტყვა</button>`:nxt}${due?`<button class="rv2" id="goRev">გაიმეორე ${due} სიტყვა</button>`:''}${S.topic!=='all'&&S.topic!=='b1'?'<button class="rv2" id="goFav">♥ აირჩიე სიტყვები</button>':''}</div></div>
+ $('#lc').innerHTML=`<div><h2>ისწავლე ახალი სიტყვები</h2><p>${esc(tn)}${favT.has(S.topic)?' · ♥ მონიშნული: '+favT.get(S.topic):''} · ${nw.length?'დარჩა '+nw.length+' ახალი სიტყვა':S.topic==='b1'?'აქ ინახება სიტყვები, რომლებიც ბარათზე „ვიცოდი“-თი მონიშნე':focused()?'ყველა მონიშნული სიტყვა უკვე ნანახია':'ამ თემაში ყველა სიტყვა უკვე ნანახია'}. ჯერ გაეცნობი სიტყვებს სურათით და ხმით, მერე მოკლე ტესტებით დაიმახსოვრებ.</p>
+ <div class="btns">${nw.length?`<button class="go" id="goLearn">დაიწყე: ${k} სიტყვა</button>`:nxt}${due?`<button class="rv2" id="goRev">გაიმეორე ${due} სიტყვა</button>`:''}${S.topic!=='all'&&S.topic!=='b1'?'<button class="rv2" id="goFav">♥ '+(S.topic==='b2'?'ნახე':'აირჩიე')+' სიტყვები</button>':''}</div></div>
  <div class="nw">${next.map(w=>`<div><i>${esc(w.pic)}</i><b lang="de">${esc(w.de)}</b><small>${esc(w.ka)}</small></div>`).join('')}</div>`;
  $('#goLearn')&&($('#goLearn').onclick=()=>start('learn'));
  $('#goFav')&&($('#goFav').onclick=()=>{$('#dictQ').value='';renderDict();$('#dict').scrollIntoView({block:'start'})});
@@ -2574,7 +2581,7 @@ $('#ytLinks').innerHTML=YT.map(([k,q])=>`<a class="chip" href="https://www.youtu
 let dictN=60;
 function renderFavNote(){
  const n=favT.get(S.topic),all=[...favT.values()].reduce((a,b)=>a+b,0);
- $('#favNote').textContent=S.topic==='b1'?'':S.topic==='all'?(all?'♥ სულ მონიშნულია '+all+' სიტყვა. იმ თემებიდან, სადაც გული გაქვს, მხოლოდ მონიშნული სიტყვები შეგხვდება.':'დააჭირე გულს სიტყვაზე და მისი თემიდან მხოლოდ მონიშნულ სიტყვებს ისწავლი.')
+ $('#favNote').textContent=S.topic==='b1'?'':S.topic==='b2'?'აქ არის ყველა სიტყვა, რომელიც გულით მონიშნე, ყველა თემიდან. „ვიცოდი“-ს რომ დააჭერ, სიტყვა B1-ში გადავა. გულს თუ მოხსნი, B2-დან ამოვა.':S.topic==='all'?(all?'♥ სულ მონიშნულია '+all+' სიტყვა. იმ თემებიდან, სადაც გული გაქვს, მხოლოდ მონიშნული სიტყვები შეგხვდება.':'დააჭირე გულს სიტყვაზე და მისი თემიდან მხოლოდ მონიშნულ სიტყვებს ისწავლი.')
   :n?'♥ მონიშნულია '+n+' სიტყვა. ამ თემიდან მხოლოდ მონიშნულს ისწავლი. მთელ თემას რომ დაუბრუნდე, მოხსენი გულები.':'დააჭირე გულს სიტყვაზე და ამ თემიდან მხოლოდ მონიშნულ სიტყვებს ისწავლი.';
 }
 function renderDict(){
@@ -2582,10 +2589,10 @@ function renderDict(){
  const q=norm($('#dictQ').value||'');const col=['#c9c2b0','#e23d3d','#f59e0b','#eab308','#3b82f6','#16a34a'];
  const list=(q?ALL:ALL.filter(inT)).filter(w=>!q||norm(w.de).includes(q)||w.ka.toLowerCase().includes(q));
  $('#dictC').textContent=list.length+' სიტყვა';const left=list.length-dictN;$('#dictM').hidden=left<=0;$('#dictM').textContent='კიდევ აჩვენე (დარჩა '+left+')';
- $('#dgrid').innerHTML=list.slice(0,dictN).map(w=>`<div class="dw"><span class="p">${esc(w.pic)}</span><span class="de" lang="de"><i class="lv" style="background:${col[st(w).b]}" title="დონე ${st(w).b}"></i>${esc(w.de)}</span><button class="say" data-say="${esc(w.de)}" aria-label="მოისმინე ${esc(w.de)}">▶</button><span class="k">${esc(w.ka)}</span>${favBtn(w)}${isB1(w)?`<div class="rest"><b class="tagB1">B1</b> ვიცი${resting(w)?', გამეორება '+day(new Date(st(w).due)):', გასამეორებელია'} <button data-back="${esc(w.de)}">ამოიღე B1-დან</button></div>`:''}${w.tip?`<div class="tip">${esc(w.tip)}</div>`:''}</div>`).join('')||(S.topic==='b1'&&!q?'<p>B1 ჯერ ცარიელია. ფლეშ ბარათზე დააჭირე „ვიცოდი“-ს და სიტყვა აქ გადმოვა.</p>':'<p>ვერაფერი მოიძებნა.</p>');
+ $('#dgrid').innerHTML=list.slice(0,dictN).map(w=>`<div class="dw"><span class="p">${esc(w.pic)}</span><span class="de" lang="de"><i class="lv" style="background:${col[st(w).b]}" title="დონე ${st(w).b}"></i>${esc(w.de)}</span><button class="say" data-say="${esc(w.de)}" aria-label="მოისმინე ${esc(w.de)}">▶</button><span class="k">${esc(w.ka)}</span>${favBtn(w)}${isB1(w)?`<div class="rest"><b class="tagB1">B1</b> ვიცი${resting(w)?', გამეორება '+day(new Date(st(w).due)):', გასამეორებელია'} <button data-back="${esc(w.de)}">ამოიღე B1-დან</button></div>`:''}${w.tip?`<div class="tip">${esc(w.tip)}</div>`:''}</div>`).join('')||(S.topic==='b2'&&!q?'<p>B2-ში ახლა სასწავლი სიტყვა არ არის. დააჭირე გულს სიტყვაზე და აქ გადმოვა.</p>':S.topic==='b1'&&!q?'<p>B1 ჯერ ცარიელია. ფლეშ ბარათზე დააჭირე „ვიცოდი“-ს და სიტყვა აქ გადმოვა.</p>':'<p>ვერაფერი მოიძებნა.</p>');
 }
 $('#dictQ').addEventListener('input',()=>{dictN=60;renderDict()});
-$('#dgrid').addEventListener('click',e=>{const b=e.target.closest('[data-back]');if(!b)return;const x=S.w[b.dataset.back];delete x.k;x.due=Date.now();if(x.f)x.f.dueAt=new Date(x.due).toISOString();saveLocal();renderHome()});
+$('#dgrid').addEventListener('click',e=>{const b=e.target.closest('[data-back]');if(!b)return;unB1(S.w[b.dataset.back]);saveLocal();renderHome()});
 $('#dictM').addEventListener('click',()=>{dictN+=60;renderDict()});
 $('#topics').addEventListener('click',e=>{if(e.target.closest('#moreT')){moreT=!moreT;renderHome();$('#moreT').focus();return}const b=e.target.closest('[data-topic]');if(!b)return;S.topic=b.dataset.topic;saveLocal();renderHome()});
 $('#gameGrid').addEventListener('click',e=>{const b=e.target.closest('[data-game]');if(b)start(b.dataset.game)});
@@ -2602,7 +2609,7 @@ function clearT(){timers.forEach(clearTimeout);timers.forEach(clearInterval);tim
 function home(){clearT();document.body.classList.remove('playing');sess=null;renderHome();$('#games').scrollIntoView({block:'start'})}
 function start(id){clearT();const g=GAMES.find(x=>x.id===id);sess={id,xp:0,score:0,miss:[],n:0,total:0};document.body.classList.add('playing');$('#gName').textContent=g.name;score();if(id==='learn'||inTopic().length)G[id]();else allKnown(id);$('#stage').scrollIntoView({block:'start'})}
 function allKnown(id){
- const ws=ALL.filter(w=>inT(w)&&(S.topic==='b1'||!skipped(w)));if(!ws.length){B().innerHTML='<div class="board"><p><b>B1 ჯერ ცარიელია.</b><br>ფლეშ ბარათზე დააჭირე „ვიცოდი“-ს და სიტყვა აქ გადმოვა.</p><div class="row"><button class="pri" id="toHome">უკან</button></div></div>';$('#toHome').onclick=home;return}
+ const ws=ALL.filter(w=>inT(w)&&(S.topic==='b1'||!skipped(w)));if(!ws.length){B().innerHTML='<div class="board"><p>'+(S.topic==='b2'?'<b>B2-ში ახლა სასწავლი სიტყვა არ არის.</b><br>დააჭირე გულს სიტყვაზე და აქ გადმოვა.':'<b>B1 ჯერ ცარიელია.</b><br>ფლეშ ბარათზე დააჭირე „ვიცოდი“-ს და სიტყვა აქ გადმოვა.')+'</p><div class="row"><button class="pri" id="toHome">უკან</button></div></div>';$('#toHome').onclick=home;return}
  const d=new Date(Math.min(...ws.map(w=>st(w).due))),more=active().length>0;
  B().innerHTML=`<div class="board"><div class="pic">🎉</div><p><b>${focused()?'ყველა მონიშნული სიტყვა იცი!':'აქ ყველა სიტყვა იცი!'}</b><br>პირველი მათგანი ${day(d)} დაბრუნდება გასამეორებლად.</p><div class="row">${more?'<button class="pri" id="allT">ითამაშე სხვა თემებით</button>':''}<button id="toHome">უკან</button></div></div>`;
  $('#toHome').onclick=home;if(more)$('#allT').onclick=()=>{S.topic='all';saveLocal();start(id)};
