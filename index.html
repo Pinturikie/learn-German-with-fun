@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Learn German with fun</title>
-<meta name="description" content="უფასო თამაშები გერმანულის სასწავლად (B2–C1), ქართული თარგმანით: 2000-ზე მეტი სიტყვა, ბარათები, ქვიზი, მოსმენა, წყვილები და სხვა.">
+<meta name="description" content="უფასო თამაშები გერმანულის სასწავლად (A1–C1), ქართული თარგმანით: 3200-ზე მეტი სიტყვა, ბარათები, ქვიზი, მოსმენა, წყვილები და სხვა.">
 <meta name="theme-color" content="#ffc83d">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
@@ -46,6 +46,13 @@ h2{font-size:clamp(26px,3vw,34px);line-height:1.1;margin:0 0 16px}
 .chip.b1{background:#14713f;color:#fff;font-weight:600}
 .chip.b2{background:#b92d2d;color:#fff;font-weight:600}
 .chip[aria-pressed=true]{background:#1c1a16;color:#ffc83d}
+#levels{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 14px}
+#levels button{background:#fff9e6;color:#1c1a16;border:3px solid transparent;padding:8px 4px;line-height:1.25;text-align:center}
+#levels b{display:block;font:700 22px/1.2 Fredoka,"Noto Sans Georgian",sans-serif}
+#levels span,#levels small{display:block;font-size:13px}
+#levels button[aria-pressed=true]{background:#14713f;color:#fff;border-color:#1c1a16}
+@media(max-width:560px){#levels{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.lvT{background:var(--soft);color:var(--ink);border-radius:6px;padding:0 6px;font-size:13px;font-weight:600}
 #hero svg{width:100%;height:auto;display:block}
 .opts{display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin-top:12px;font-size:14px}
 .opts label{display:flex;gap:6px;align-items:center;min-height:44px}
@@ -196,9 +203,10 @@ footer{padding:20px max(5vw,16px);font-size:13px;color:var(--mute);text-align:ce
 <header id="hero" class="band"><div class="wrap">
  <div>
   <h1>Learn German with fun</h1>
-  <p>B2–C1 დონის გერმანული: 2000-ზე მეტი სიტყვა და გამოთქმა 62 თემად, 7 თამაშში. რაც გავიწყდება, უფრო ხშირად დაგიბრუნდება. ყოველ სიტყვას აქვს სურათი, ხმოვანი გამოთქმა და მაგალითი, როგორ ამბობენ გერმანელები ნამდვილად.</p>
+  <p>გერმანული A1-დან C1-მდე: 3200-ზე მეტი სიტყვა და გამოთქმა 104 თემად, 7 თამაშში. აირჩიე შენი დონე და დაიწყე. რაც გავიწყდება, უფრო ხშირად დაგიბრუნდება. ყოველ სიტყვას აქვს სურათი, ხმოვანი გამოთქმა და მაგალითი, როგორ ამბობენ გერმანელები ნამდვილად.</p>
   <div class="stats" id="stats"></div>
   <div class="week" id="week"></div>
+  <div id="levels" role="group" aria-label="აირჩიე დონე"></div>
   <div class="chips" id="topics" role="group" aria-label="თემა"></div>
   <div class="opts">
    <label><input type="checkbox" id="slow"> ნელი გამოთქმა</label>
@@ -310,7 +318,1276 @@ footer{padding:20px max(5vw,16px);font-size:13px;color:var(--mute);text-align:ce
 <script>
 {
 /* ===== Vocabulary: add topics or lines here. Format: Deutsch | ქართული | picture | example or usage note (optional) ===== */
+/* Topics with lv:'A1' or 'A2' are the beginner levels; a topic without lv belongs to B2–C1. */
 const TOPICS=[
+{id:'a1gru',lv:'A1',name:'მისალმება და თავაზიანობა',words:`
+Hallo!|გამარჯობა!|👋|„Hallo, ich bin Anna!“
+Guten Morgen!|დილა მშვიდობისა!|🌅|„Guten Morgen, Herr Müller!“
+Guten Tag!|გამარჯობა! (ოფიციალურად)|🌞|„Guten Tag, Frau Schmidt!“
+Guten Abend!|საღამო მშვიდობისა!|🌆|„Guten Abend, meine Damen und Herren!“
+Gute Nacht!|ღამე მშვიდობისა!|🌙|„Gute Nacht, schlaf gut!“
+Tschüss!|ნახვამდის! (მეგობრულად)|🙋|„Tschüss, bis morgen!“
+Auf Wiedersehen!|ნახვამდის! (ოფიციალურად)|🚪|„Auf Wiedersehen, Frau Weber!“
+Bis bald!|მალე შევხვდებით!|🔜|„Tschüss, bis bald!“
+danke|მადლობა|🙏|„Danke, das ist sehr nett.“
+bitte|გთხოვ; არაფრის|🤲|„Einen Kaffee, bitte.“
+ja|კი, დიახ|✅|„Ja, das stimmt.“
+nein|არა|❌|„Nein, das ist falsch.“
+Entschuldigung!|უკაცრავად! ბოდიში!|🙇|„Entschuldigung, wo ist der Bahnhof?“
+Willkommen!|კეთილი იყოს მობრძანება!|🤗|„Willkommen in Berlin!“
+Wie geht's?|როგორ ხარ?|💬|„Hallo Max, wie geht's?“
+Es tut mir leid.|ვწუხვარ.|😔|„Es tut mir leid, ich habe keine Zeit.“
+Kein Problem!|არა უშავს!|👌|„Kein Problem, ich helfe dir!“
+Guten Appetit!|გემრიელად მიირთვით!|🍽️|„Das Essen ist da. Guten Appetit!“
+Alles Gute!|ყოველივე საუკეთესო!|🎉|„Alles Gute zum Geburtstag!“
+der Herr|ბატონი|🤵|„Das ist Herr Becker.“`},
+{id:'a1ich',lv:'A1',name:'მე, შენ, ის',words:`
+ich|მე|🙋‍♀️|„Ich komme aus Georgien.“
+du|შენ|👉|„Du bist mein Freund.“
+er|ის (კაცი)|👨|„Er heißt Peter.“
+sie|ის (ქალი); ისინი|👩|„Sie heißt Maria. Sie wohnen in Bonn.“
+es|ის (საშუალო სქესი)|👶|„Es ist kalt.“
+wir|ჩვენ|👫|„Wir lernen Deutsch.“
+ihr|თქვენ (რამდენიმე მეგობარს)|👥|„Woher kommt ihr?“
+mein|ჩემი|🎒|„Das ist mein Buch.“
+dein|შენი|🫵|„Ist das dein Handy?“
+sein|ყოფნა|🟢|„Ich bin müde. Du bist nett. Wir sind hier.“
+haben|ქონა, ყოლა|🤲|„Ich habe zwei Kinder.“
+heißen|რქმევა (სახელის)|🏷️|„Wie heißt du?“
+kommen|მოსვლა|🚶|„Woher kommst du?“
+wohnen|ცხოვრება (სადმე)|🏠|„Ich wohne in Tiflis.“
+der Name|სახელი|📛|„Mein Name ist Nino.“
+der Vorname|სახელი (გვარის გარეშე)|🆔|„Mein Vorname ist Giorgi.“
+der Nachname|გვარი|📇|„Wie ist Ihr Nachname?“
+das Alter|ასაკი|🎂|„Name, Alter und Adresse, bitte.“
+die Adresse|მისამართი|📍|„Meine Adresse ist Gartenstraße 5.“
+das Land|ქვეყანა|🗺️|„Georgien ist ein schönes Land.“
+die Sprache|ენა (სალაპარაკო)|🗣️|„Welche Sprachen sprichst du?“
+Deutschland|გერმანია|🇩🇪|„Berlin liegt in Deutschland.“
+Georgien|საქართველო|🇬🇪|„Ich komme aus Georgien.“
+Deutsch|გერმანული (ენა)|🔤|„Ich lerne Deutsch.“`},
+{id:'a1zah',lv:'A1',name:'რიცხვები',words:`
+null|ნული|0️⃣|„Es ist null Grad.“
+eins|ერთი|1️⃣|„Es ist eins.“
+zwei|ორი|2️⃣|„zwei Kaffee, bitte“
+drei|სამი|3️⃣|„Ich habe drei Katzen.“
+vier|ოთხი|4️⃣|„Wir sind vier Personen.“
+fünf|ხუთი|5️⃣|„Es ist fünf Uhr.“
+sechs|ექვსი|6️⃣|„Das Kind ist sechs Jahre alt.“
+sieben|შვიდი|7️⃣|„Eine Woche hat sieben Tage.“
+acht|რვა|8️⃣|„Ich arbeite acht Stunden.“
+neun|ცხრა|9️⃣|„Der Kurs beginnt um neun.“
+zehn|ათი|🔟|„Das kostet zehn Euro.“
+elf|თერთმეტი|⚽|„Eine Fußballmannschaft hat elf Spieler.“
+zwölf|თორმეტი|🕛|„Ein Jahr hat zwölf Monate.“
+dreizehn|ცამეტი|🔢|„Zug Nummer dreizehn“
+sechzehn|თექვსმეტი|🧑|„Er ist sechzehn Jahre alt.“
+siebzehn|ჩვიდმეტი|🕔|„Es ist siebzehn Uhr.“
+zwanzig|ოცი|💶|„Das kostet zwanzig Euro.“
+einundzwanzig|ოცდაერთი|🎯|ჯერ ერთეული, მერე ათეული: ein-und-zwanzig.
+dreißig|ოცდაათი|📅|„Der April hat dreißig Tage.“
+vierzig|ორმოცი|🏃|„Mein Vater ist vierzig.“
+fünfzig|ორმოცდაათი|🏅|„fünfzig Gramm Käse“
+sechzig|სამოცი|⏱️|„Eine Minute hat sechzig Sekunden.“
+siebzig|სამოცდაათი|👵|„Meine Oma ist siebzig.“
+achtzig|ოთხმოცი|👴|„Mein Opa ist achtzig.“
+neunzig|ოთხმოცდაათი|🧮|„neunzig Prozent“
+hundert|ასი|💯|„Das kostet hundert Euro.“
+tausend|ათასი|🏦|„tausend Euro im Monat“
+die Zahl|რიცხვი|🔣|„Die Zahl ist sehr groß.“
+die Nummer|ნომერი|#️⃣|„Wie ist deine Nummer?“
+erste|პირველი|🥇|„Heute ist der erste Mai.“
+zweite|მეორე|🥈|„der zweite Stock“`},
+{id:'a1fam',lv:'A1',name:'ჩემი ოჯახი',words:`
+die Familie|ოჯახი|👨‍👩‍👧‍👦|„Meine Familie ist groß.“
+die Mutter|დედა|👩‍👧|„Meine Mutter heißt Eka.“
+der Vater|მამა|👨‍👦|„Mein Vater arbeitet viel.“
+die Mama|დედიკო|🥰|„Mama, wo bist du?“
+der Papa|მამიკო|🧔|„Papa kocht heute.“
+die Eltern|მშობლები|👫|„Meine Eltern wohnen in Batumi.“
+der Bruder|ძმა|👦|„Ich habe einen Bruder.“
+die Schwester|და|👧|„Meine Schwester ist zehn.“
+die Geschwister|და-ძმები|🧒|„Hast du Geschwister?“
+der Sohn|ვაჟიშვილი|👦|„Unser Sohn geht in die Schule.“
+die Tochter|ქალიშვილი|👧|„Ihre Tochter ist klein.“
+das Kind|ბავშვი|🧒|„Das Kind spielt.“
+das Baby|ჩვილი, პატარა ბავშვი|👶|„Das Baby schläft.“
+die Oma|ბებია|👵|„Oma backt einen Kuchen.“
+der Opa|ბაბუა|👴|„Opa liest die Zeitung.“
+die Tante|დეიდა, მამიდა|💁‍♀️|„Meine Tante wohnt in Wien.“
+der Onkel|ბიძა|💁‍♂️|„Mein Onkel hat ein Auto.“
+der Mann|კაცი; ქმარი|👨|„Mein Mann heißt Luka.“
+die Frau|ქალი; ცოლი|👩|„Seine Frau ist Ärztin.“
+der Junge|ბიჭი|👦|„Der Junge spielt Fußball.“
+das Mädchen|გოგო|👧|„Das Mädchen singt.“
+der Freund|მეგობარი (ბიჭი)|🤝|„Tom ist mein bester Freund.“
+die Freundin|მეგობარი (გოგო)|👭|„Meine Freundin heißt Lisa.“
+die Leute|ხალხი|👥|„Hier sind viele Leute.“
+die Person|პიროვნება, ადამიანი|🧍|„ein Tisch für zwei Personen“
+verheiratet|დაქორწინებული|💍|„Bist du verheiratet?“
+ledig|დაუქორწინებელი|🙋‍♂️|„Nein, ich bin ledig.“`},
+{id:'a1zei',lv:'A1',name:'დრო და დღეები',words:`
+der Tag|დღე|☀️|„Der Tag ist schön.“
+die Woche|კვირა (7 დღე)|🗓️|„Ich arbeite fünf Tage in der Woche.“
+der Monat|თვე|📆|„Der Kurs dauert einen Monat.“
+das Jahr|წელი|🎆|„Ein Jahr hat zwölf Monate.“
+der Montag|ორშაბათი|1️⃣|„Am Montag arbeite ich.“
+der Dienstag|სამშაბათი|2️⃣|„Am Dienstag habe ich Deutschkurs.“
+der Mittwoch|ოთხშაბათი|3️⃣|„Heute ist Mittwoch.“
+der Donnerstag|ხუთშაბათი|4️⃣|„Bis Donnerstag!“
+der Freitag|პარასკევი|5️⃣|„Am Freitag gehe ich ins Kino.“
+der Samstag|შაბათი|6️⃣|„Am Samstag schlafe ich lange.“
+der Sonntag|კვირა დღე|7️⃣|„Am Sonntag habe ich frei.“
+das Wochenende|შაბათ-კვირა, უიკენდი|🏖️|„Schönes Wochenende!“
+der Morgen|დილა|🌅|„Am Morgen trinke ich Kaffee.“
+der Mittag|შუადღე|🕛|„Am Mittag esse ich eine Suppe.“
+der Nachmittag|ნაშუადღევი|🌤️|„Am Nachmittag lerne ich.“
+der Abend|საღამო|🌇|„Am Abend sehe ich fern.“
+die Nacht|ღამე|🌃|„In der Nacht ist es dunkel.“
+heute|დღეს|📍|„Heute ist Montag.“
+morgen|ხვალ|➡️|„Morgen habe ich Zeit.“
+gestern|გუშინ|⬅️|„Gestern war ich krank.“
+jetzt|ახლა|⏰|„Ich muss jetzt gehen.“
+später|მოგვიანებით|⏳|„Ich komme später.“
+die Uhr|საათი (ხელსაწყო; „რომელი საათია“)|⌚|„Es ist acht Uhr.“
+die Stunde|საათი (60 წუთი)|🕐|„Ich warte eine Stunde.“
+die Minute|წუთი|⏱️|„Der Bus kommt in fünf Minuten.“
+die Zeit|დრო|⌛|„Hast du heute Zeit?“
+halb|ნახევარი|🕜|ისევე, როგორც ქართულად: „halb zwei“ ორის ნახევარია (1:30).
+früh|ადრე, ადრიანი|🐓|„Ich stehe früh auf.“
+spät|გვიან|🦉|„Wie spät ist es?“
+der Geburtstag|დაბადების დღე|🎂|„Mein Geburtstag ist im Mai.“`},
+{id:'a1mon',lv:'A1',name:'თვეები და წელიწადის დროები',words:`
+der Januar|იანვარი|⛄|„Im Januar ist es kalt.“
+der Februar|თებერვალი|🎭|„Der Februar ist kurz.“
+der März|მარტი|🌱|„Der Frühling beginnt im März.“
+der April|აპრილი|🌦️|„Im April regnet es oft.“
+der Mai|მაისი|🌷|„Im Mai ist es warm.“
+der Juni|ივნისი|🍓|„Im Juni gibt es Erdbeeren.“
+der Juli|ივლისი|🏖️|„Im Juli fahren wir ans Meer.“
+der August|აგვისტო|🌻|„Im August ist es sehr heiß.“
+der September|სექტემბერი|🎒|„Die Schule beginnt im September.“
+der Oktober|ოქტომბერი|🍂|„Im Oktober sind die Blätter gelb.“
+der November|ნოემბერი|🌧️|„Der November ist grau.“
+der Dezember|დეკემბერი|🎄|„Weihnachten ist im Dezember.“
+der Frühling|გაზაფხული|🌸|„Im Frühling sehe ich viele Blumen.“
+der Sommer|ზაფხული|☀️|„Im Sommer schwimme ich gern.“
+der Herbst|შემოდგომა|🍁|„Im Herbst ist es windig.“
+der Winter|ზამთარი|❄️|„Im Winter gibt es Schnee.“`},
+{id:'a1far',lv:'A1',name:'ფერები',words:`
+die Farbe|ფერი|🎨|„Welche Farbe hat dein Auto?“
+rot|წითელი|🔴|„Der Apfel ist rot.“
+blau|ლურჯი|🔵|„Das Meer ist blau.“
+gelb|ყვითელი|🟡|„Die Sonne ist gelb.“
+grün|მწვანე|🟢|„Das Gras ist grün.“
+schwarz|შავი|⚫|„Ich trinke Kaffee schwarz.“
+weiß|თეთრი|⚪|„Der Schnee ist weiß.“
+braun|ყავისფერი|🟤|„Der Hund ist braun.“
+grau|ნაცრისფერი|🐘|„Der Elefant ist grau.“
+rosa|ვარდისფერი|🌸|„Die Blume ist rosa.“
+orange|ნარინჯისფერი|🟠|„Mein T-Shirt ist orange.“
+lila|იასამნისფერი|🟣|„Lila ist meine Lieblingsfarbe.“
+hell|ღია, ნათელი|💡|„Das Zimmer ist hell.“
+dunkel|მუქი, ბნელი|🌑|„Es ist schon dunkel.“
+bunt|ჭრელი, ფერადი|🌈|„Der Ball ist bunt.“`},
+{id:'a1ess',lv:'A1',name:'საჭმელი',words:`
+das Essen|საჭმელი|🍲|„Das Essen ist gut.“
+das Brot|პური|🍞|„Ich esse Brot mit Käse.“
+das Brötchen|ფუნთუშა (პურის)|🥯|„zwei Brötchen, bitte“
+die Butter|კარაქი|🧈|„Brot mit Butter“
+der Käse|ყველი|🧀|„Ich esse gern Käse.“
+die Wurst|ძეხვი|🌭|„ein Brötchen mit Wurst“
+der Schinken|ლორი|🥓|„Pizza mit Schinken“
+das Ei|კვერცხი|🥚|„Ich esse ein Ei zum Frühstück.“
+das Fleisch|ხორცი|🥩|„Sie isst kein Fleisch.“
+das Hähnchen|ქათამი (საჭმელი)|🍗|„Hähnchen mit Reis“
+der Fisch|თევზი|🐟|„Am Freitag gibt es Fisch.“
+der Reis|ბრინჯი|🍚|„Ich koche Reis.“
+die Nudel|მაკარონი|🍝|„Kinder essen gern Nudeln.“
+die Suppe|წვნიანი, სუპი|🍜|„Die Suppe ist heiß.“
+der Salat|სალათი|🥗|„einen Salat, bitte“
+die Kartoffel|კარტოფილი|🥔|„Fleisch mit Kartoffeln“
+die Pommes|კარტოფილი ფრი|🍟|„einmal Pommes, bitte“
+die Pizza|პიცა|🍕|„Wir essen heute Pizza.“
+der Kuchen|ნამცხვარი|🍰|„Der Kuchen ist süß.“
+das Eis|ნაყინი; ყინული|🍦|„Ich möchte ein Eis.“
+die Schokolade|შოკოლადი|🍫|„Ich liebe Schokolade.“
+der Zucker|შაქარი|🍬|„Kaffee ohne Zucker“
+das Salz|მარილი|🧂|„Wo ist das Salz?“
+der Pfeffer|პილპილი (დაფქული)|🌶️|„Salz und Pfeffer“
+das Frühstück|საუზმე|🥐|„Das Frühstück ist fertig.“
+das Mittagessen|სადილი|🍛|„Um eins gibt es Mittagessen.“
+das Abendessen|ვახშამი|🍽️|„Das Abendessen ist um sieben.“
+der Hunger|შიმშილი|😋|„Ich habe Hunger.“
+lecker|გემრიელი|😋|„Das ist sehr lecker!“
+süß|ტკბილი; საყვარელი|🍭|„Der Tee ist süß.“`},
+{id:'a1obs',lv:'A1',name:'ხილი, ბოსტნეული, სასმელი',words:`
+das Obst|ხილი|🍇|„Obst ist gesund.“
+der Apfel|ვაშლი|🍎|„ein Kilo Äpfel, bitte“
+die Birne|მსხალი|🍐|„Die Birne ist süß.“
+die Banane|ბანანი|🍌|„Die Banane ist gelb.“
+die Orange|ფორთოხალი|🍊|„Saft aus Orangen“
+die Zitrone|ლიმონი|🍋|„Tee mit Zitrone“
+die Erdbeere|მარწყვი|🍓|„Ich esse gern Erdbeeren.“
+die Kirsche|ბალი; ალუბალი|🍒|„Kirschen sind rot.“
+das Gemüse|ბოსტნეული|🥦|„Iss viel Gemüse!“
+die Tomate|პომიდორი|🍅|„ein Salat mit Tomaten“
+die Gurke|კიტრი|🥒|„Die Gurke ist grün.“
+die Karotte|სტაფილო|🥕|„Der Hase isst eine Karotte.“ ასევე ამბობენ: die Möhre.
+die Paprika|ბულგარული წიწაკა|🫑|„eine rote Paprika“
+das Getränk|სასმელი|🥤|„Was für Getränke haben Sie?“
+das Wasser|წყალი|💧|„ein Glas Wasser, bitte“
+der Kaffee|ყავა|☕|„Ich trinke Kaffee mit Milch.“
+der Tee|ჩაი|🍵|„Möchtest du einen Tee?“
+die Milch|რძე|🥛|„Die Milch ist im Kühlschrank.“
+der Saft|წვენი|🧃|„einen Apfelsaft, bitte“
+das Bier|ლუდი|🍺|„ein Bier, bitte“
+der Wein|ღვინო|🍷|„Wein aus Georgien“
+der Durst|წყურვილი|🥵|„Ich habe Durst.“
+das Glas|ჭიქა (მინის)|🥛|„ein Glas Milch“
+die Tasse|ფინჯანი|☕|„eine Tasse Tee“
+die Flasche|ბოთლი|🍾|„eine Flasche Wasser“`},
+{id:'a1hau',lv:'A1',name:'სახლი და ოთახი',words:`
+das Haus|სახლი|🏠|„Das Haus ist groß.“
+die Wohnung|ბინა|🏢|„Die Wohnung hat drei Zimmer.“
+das Zimmer|ოთახი|🚪|„Mein Zimmer ist klein.“
+die Küche|სამზარეულო|🍳|„Mama ist in der Küche.“
+das Bad|აბაზანა|🛁|„Das Bad ist oben.“
+die Toilette|ტუალეტი|🚽|„Wo ist die Toilette?“
+das Schlafzimmer|საძინებელი|🛏️|„Das Bett ist im Schlafzimmer.“
+das Wohnzimmer|მისაღები ოთახი|🛋️|„Wir sitzen im Wohnzimmer.“
+der Balkon|აივანი|🪴|„Ich sitze auf dem Balkon.“
+der Garten|ბაღი|🏡|„Die Kinder spielen im Garten.“
+die Tür|კარი|🚪|„Mach bitte die Tür zu!“
+das Fenster|ფანჯარა|🪟|„Das Fenster ist offen.“
+die Wand|კედელი|🧱|„Das Bild hängt an der Wand.“
+der Boden|იატაკი|🟫|„Das Buch liegt auf dem Boden.“
+der Tisch|მაგიდა|🪑|„Das Essen steht auf dem Tisch.“
+der Stuhl|სკამი|🪑|„Der Stuhl ist frei.“
+das Bett|საწოლი|🛏️|„Ich gehe ins Bett.“
+das Sofa|დივანი|🛋️|„Die Katze schläft auf dem Sofa.“
+der Schrank|კარადა|🗄️|„Die Hose ist im Schrank.“
+die Lampe|ნათურა, სანათი|💡|„Die Lampe ist neu.“
+der Kühlschrank|მაცივარი|🧊|„Der Käse ist im Kühlschrank.“
+der Herd|ქურა|🍳|„Der Topf steht auf dem Herd.“
+die Dusche|შხაპი|🚿|„Das Bad hat eine Dusche.“
+der Spiegel|სარკე|🪞|„Sie sieht in den Spiegel.“
+das Bild|სურათი|🖼️|„Das Bild ist schön.“
+der Schlüssel|გასაღები|🔑|„Wo ist mein Schlüssel?“
+die Miete|ქირა|💸|„Die Miete ist hoch.“`},
+{id:'a1din',lv:'A1',name:'ყოველდღიური ნივთები',words:`
+das Ding|ნივთი, საგანი|📦|„Was ist das für ein Ding?“
+die Tasche|ჩანთა|👜|„Das Handy ist in der Tasche.“
+der Rucksack|ზურგჩანთა|🎒|„Mein Rucksack ist schwer.“
+der Koffer|ჩემოდანი|🧳|„Der Koffer ist voll.“
+das Handy|მობილური ტელეფონი|📱|„Mein Handy ist kaputt.“
+das Telefon|ტელეფონი|☎️|„Das Telefon klingelt.“
+der Computer|კომპიუტერი|🖥️|„Ich arbeite am Computer.“
+der Fernseher|ტელევიზორი|📺|„Der Fernseher ist an.“
+das Radio|რადიო|📻|„Ich höre Radio.“
+das Foto|ფოტო|📷|„Das ist ein Foto von meiner Familie.“
+die Brille|სათვალე|👓|„Ich brauche eine Brille.“
+der Regenschirm|ქოლგა|☂️|„Es regnet, nimm einen Regenschirm!“
+der Brief|წერილი|✉️|„Ich schreibe einen Brief.“
+die Zeitung|გაზეთი|📰|„Er liest die Zeitung.“
+der Teller|თეფში|🍽️|„Der Teller ist leer.“
+die Gabel|ჩანგალი|🍴|„Messer und Gabel“
+das Messer|დანა|🔪|„Das Messer ist scharf.“
+der Löffel|კოვზი|🥄|„Ich esse Suppe mit dem Löffel.“
+der Topf|ქვაბი|🍲|„Die Suppe ist im Topf.“
+die Seife|საპონი|🧼|„Hände waschen mit Seife“
+das Handtuch|პირსახოცი|🧖|„Hast du ein Handtuch?“
+die Zahnbürste|კბილის ჯაგრისი|🪥|„Meine Zahnbürste ist blau.“
+das Geschenk|საჩუქარი|🎁|„Das Geschenk ist für dich.“
+der Ball|ბურთი|⚽|„Das Kind spielt mit dem Ball.“
+das Spiel|თამაში|🎲|„Das Spiel macht Spaß.“`},
+{id:'a1kle',lv:'A1',name:'ტანსაცმელი',words:`
+die Hose|შარვალი|👖|„Die Hose ist zu lang.“
+die Jeans|ჯინსი|👖|„Er trägt eine Jeans.“
+das Hemd|პერანგი|👔|„Das Hemd ist weiß.“
+die Bluse|ბლუზა|👚|„eine schöne Bluse“
+das T-Shirt|მაისური|👕|„Das T-Shirt kostet zehn Euro.“
+der Pullover|სვიტერი|🧶|„Der Pullover ist warm.“
+die Jacke|ქურთუკი|🧥|„Zieh deine Jacke an!“
+der Mantel|პალტო|🧥|„Im Winter trage ich einen Mantel.“
+das Kleid|კაბა|👗|„Das Kleid ist rot.“
+der Rock|ქვედაბოლო|👗|„Der Rock ist kurz.“
+der Schuh|ფეხსაცმელი|👞|„Die Schuhe sind neu.“
+der Stiefel|ჩექმა|🥾|„Im Schnee trage ich Stiefel.“
+die Socke|წინდა|🧦|„Wo ist meine Socke?“
+der Hut|ქუდი (ფარფლიანი)|🎩|„Opa trägt einen Hut.“
+die Mütze|ქუდი (ნაქსოვი)|🧢|„Es ist kalt, nimm eine Mütze!“
+der Schal|კაშნე|🧣|„Der Schal ist weich.“
+der Handschuh|ხელთათმანი|🧤|„Meine Handschuhe sind warm.“`},
+{id:'a1koe',lv:'A1',name:'სხეული და ჯანმრთელობა',words:`
+der Kopf|თავი|🗣️|„Mein Kopf tut weh.“
+das Haar|თმა|💇|„Sie hat lange Haare.“
+das Gesicht|სახე|🙂|„Er hat ein nettes Gesicht.“
+das Auge|თვალი|👁️|„Sie hat blaue Augen.“
+das Ohr|ყური|👂|„Der Hase hat lange Ohren.“
+die Nase|ცხვირი|👃|„Meine Nase ist kalt.“
+der Mund|პირი|👄|„Mach den Mund auf!“
+der Zahn|კბილი|🦷|„Der Zahn tut weh.“
+der Hals|ყელი, კისერი|🦒|„Mein Hals tut weh.“
+der Arm|მკლავი|💪|„Mein Arm ist müde.“
+die Hand|ხელი|✋|„Gib mir deine Hand!“
+der Finger|თითი (ხელის)|☝️|„Die Hand hat fünf Finger.“
+der Bauch|მუცელი|🫃|„Mein Bauch tut weh.“
+der Rücken|ზურგი|🔙|„Mein Rücken tut weh.“
+das Bein|ფეხი (მთლიანად)|🦵|„Er hat lange Beine.“
+der Fuß|ფეხი (ტერფი)|🦶|„Ich gehe zu Fuß.“
+das Herz|გული|❤️|„Mein Herz schlägt schnell.“
+krank|ავადმყოფი|🤒|„Ich bin krank.“
+gesund|ჯანმრთელი, ჯანსაღი|🍏|„Obst ist gesund.“
+müde|დაღლილი|🥱|„Ich bin müde und gehe ins Bett.“
+der Arzt|ექიმი (კაცი)|👨‍⚕️|„Ich muss zum Arzt.“
+die Ärztin|ექიმი (ქალი)|👩‍⚕️|„Die Ärztin ist sehr nett.“
+der Zahnarzt|სტომატოლოგი|🦷|„Morgen gehe ich zum Zahnarzt.“
+die Apotheke|აფთიაქი|⚕️|„Wo ist eine Apotheke?“
+das Krankenhaus|საავადმყოფო|🏥|„Sie arbeitet im Krankenhaus.“
+das Fieber|სიცხე (ავადმყოფობისას)|🌡️|„Das Kind hat Fieber.“`},
+{id:'a1ort',lv:'A1',name:'ქალაქი და ადგილები',words:`
+die Stadt|ქალაქი|🏙️|„Berlin ist eine große Stadt.“
+das Dorf|სოფელი|🏘️|„Oma wohnt in einem Dorf.“
+die Straße|ქუჩა|🛣️|„Die Straße ist lang.“
+der Platz|მოედანი; ადგილი|⛲|„Ist der Platz frei?“
+der Park|პარკი|🌳|„Wir gehen in den Park.“
+der Bahnhof|რკინიგზის სადგური|🚉|„Der Zug steht im Bahnhof.“
+das Hotel|სასტუმრო|🏨|„Das Hotel ist teuer.“
+das Restaurant|რესტორანი|🍽️|„Wir essen im Restaurant.“
+das Café|კაფე|☕|„Wir treffen uns im Café.“
+der Supermarkt|სუპერმარკეტი|🛒|„Der Supermarkt ist offen.“
+der Markt|ბაზარი|🧺|„Auf dem Markt gibt es frisches Obst.“
+das Geschäft|მაღაზია|🏪|„Das Geschäft schließt um acht.“
+die Bäckerei|საცხობი|🥨|„In der Bäckerei kaufe ich Brot.“
+die Bank|ბანკი|🏦|„Die Bank ist geschlossen.“
+die Post|ფოსტა|📮|„Ich gehe zur Post.“
+die Polizei|პოლიცია|🚓|„Ruf die Polizei!“
+das Kino|კინოთეატრი|🎬|„Heute gehen wir ins Kino.“
+das Museum|მუზეუმი|🏛️|„Das Museum ist montags zu.“
+das Schwimmbad|საცურაო აუზი|🏊|„Im Schwimmbad ist es laut.“
+der Zoo|ზოოპარკი|🦁|„Im Zoo gibt es Löwen.“`},
+{id:'a1weg',lv:'A1',name:'ტრანსპორტი და გზა',words:`
+das Auto|მანქანა|🚗|„Das Auto ist schnell.“
+der Bus|ავტობუსი|🚌|„Der Bus kommt um neun.“
+der Zug|მატარებელი|🚆|„Der Zug fährt nach München.“
+die U-Bahn|მეტრო|🚇|„Ich fahre mit der U-Bahn.“
+die Straßenbahn|ტრამვაი|🚋|„Die Straßenbahn ist voll.“
+das Taxi|ტაქსი|🚕|„Wir nehmen ein Taxi.“
+das Fahrrad|ველოსიპედი|🚲|„Ich fahre mit dem Fahrrad.“
+das Flugzeug|თვითმფრინავი|✈️|„Das Flugzeug fliegt nach Berlin.“
+das Schiff|გემი|🚢|„Das Schiff ist groß.“
+die Fahrkarte|მგზავრობის ბილეთი|🎫|„eine Fahrkarte nach Köln, bitte“
+die Reise|მოგზაურობა|🧭|„Gute Reise!“
+der Weg|გზა|🛤️|„Wie ist der Weg zum Bahnhof?“
+links|მარცხნივ|⬅️|„Gehen Sie nach links.“
+rechts|მარჯვნივ|➡️|„Die Bank ist rechts.“
+geradeaus|პირდაპირ|⬆️|„Gehen Sie immer geradeaus.“
+hier|აქ|📍|„Ich wohne hier.“
+dort|იქ|👉|„Dort ist die Schule.“
+oben|ზემოთ|🔼|„Das Schlafzimmer ist oben.“
+unten|ქვემოთ|🔽|„Die Küche ist unten.“
+nah|ახლოს|🤏|„Der Park ist ganz nah.“
+weit|შორს|🔭|„Ist das weit?“`},
+{id:'a1sch',lv:'A1',name:'სკოლა და სამსახური',words:`
+die Schule|სკოლა|🏫|„Die Kinder gehen in die Schule.“
+der Kurs|კურსი|📚|„Der Kurs beginnt am Montag.“
+der Lehrer|მასწავლებელი (კაცი)|👨‍🏫|„Der Lehrer erklärt das Wort.“
+die Lehrerin|მასწავლებელი (ქალი)|👩‍🏫|„Meine Lehrerin heißt Frau Klein.“
+der Schüler|მოსწავლე|🧑‍🎓|„Der Schüler schreibt.“
+der Student|სტუდენტი|🎓|„Er ist Student.“
+die Klasse|კლასი|👩‍🏫|„In der Klasse sind 20 Kinder.“
+das Buch|წიგნი|📖|„Ich lese ein Buch.“
+das Heft|რვეული|📓|„Schreib das ins Heft!“
+der Stift|საწერი კალამი, ფანქარი|✏️|„Hast du einen Stift?“
+das Papier|ქაღალდი|📄|„ein Blatt Papier“
+das Wort|სიტყვა|🔤|„Was bedeutet das Wort?“
+der Satz|წინადადება|📝|„Schreiben Sie einen Satz.“
+der Buchstabe|ასო|🔠|„Das Wort hat fünf Buchstaben.“
+die Frage|შეკითხვა|❓|„Ich habe eine Frage.“
+die Antwort|პასუხი|💡|„Die Antwort ist richtig.“
+der Fehler|შეცდომა|❌|„Das ist ein Fehler.“
+die Hausaufgabe|საშინაო დავალება|🏠|„Ich mache meine Hausaufgaben.“
+die Pause|შესვენება|⏸️|„Wir machen eine Pause.“
+die Arbeit|სამუშაო|💼|„Ich gehe zur Arbeit.“
+der Beruf|პროფესია|👷|„Was sind Sie von Beruf?“
+das Büro|ოფისი|🏢|„Sie arbeitet im Büro.“
+der Chef|უფროსი (სამსახურში)|👔|„Mein Chef ist nett.“
+der Verkäufer|გამყიდველი|🛍️|„Der Verkäufer hilft mir.“
+der Koch|მზარეული|👨‍🍳|„Der Koch macht eine Suppe.“
+der Kellner|მიმტანი|🤵|„Der Kellner bringt das Essen.“`},
+{id:'a1nat',lv:'A1',name:'ბუნება, ამინდი, ცხოველები',words:`
+das Wetter|ამინდი|🌤️|„Das Wetter ist schön.“
+die Sonne|მზე|☀️|„Die Sonne scheint.“
+der Regen|წვიმა|🌧️|„Ich mag keinen Regen.“
+der Schnee|თოვლი|❄️|„Der Schnee ist weiß.“
+der Wind|ქარი|💨|„Der Wind ist stark.“
+warm|თბილი|🌡️|„Heute ist es warm.“
+kalt|ცივი|🥶|„Das Wasser ist kalt.“
+heiß|ცხელი|🥵|„Der Kaffee ist heiß.“
+der Baum|ხე|🌳|„Der Baum ist hoch.“
+die Blume|ყვავილი|🌼|„Ich kaufe Blumen für Mama.“
+der Wald|ტყე|🌲|„Wir gehen im Wald spazieren.“
+der Berg|მთა|⛰️|„Der Berg ist hoch.“
+das Meer|ზღვა|🌊|„Im Sommer fahren wir ans Meer.“
+der See|ტბა|🏞️|„Der See ist tief.“ ფრთხილად: „die See“ ზღვას ნიშნავს.
+der Fluss|მდინარე|🏞️|„Der Rhein ist ein Fluss.“
+das Tier|ცხოველი|🐾|„Ich mag Tiere.“
+der Hund|ძაღლი|🐕|„Der Hund spielt im Garten.“
+die Katze|კატა|🐈|„Die Katze trinkt Milch.“
+der Vogel|ჩიტი|🐦|„Der Vogel singt.“
+das Pferd|ცხენი|🐎|„Das Pferd ist braun.“
+die Kuh|ძროხა|🐄|„Die Kuh gibt Milch.“
+das Schwein|ღორი|🐖|„Das Schwein ist rosa.“
+die Maus|თაგვი|🐁|„Die Katze sieht die Maus.“`},
+{id:'a1vb1',lv:'A1',name:'პირველი ზმნები, 1',words:`
+gehen|წასვლა, სიარული|🚶|„Ich gehe nach Hause.“
+fahren|მგზავრობა, ტარება|🚗|„Wir fahren nach Berlin.“
+machen|კეთება|🛠️|„Was machst du?“
+essen|ჭამა|🍴|„Ich esse einen Apfel.“
+trinken|დალევა|🥤|„Trinkst du Tee?“
+schlafen|ძილი|😴|„Das Baby schläft.“
+lernen|სწავლა|📖|„Ich lerne Deutsch.“
+arbeiten|მუშაობა|💼|„Ich arbeite in einem Büro.“
+spielen|თამაში (მოქმედება)|🎮|„Die Kinder spielen Fußball.“
+sprechen|საუბარი, ლაპარაკი|🗣️|„Sprechen Sie Deutsch?“
+sagen|თქმა|💬|„Was sagst du?“
+fragen|კითხვა (შეკითხვის დასმა)|❓|„Darf ich etwas fragen?“
+antworten|პასუხის გაცემა|💡|„Bitte antworten Sie!“
+hören|მოსმენა, გაგონება|👂|„Ich höre Musik.“
+sehen|ხედვა, ნახვა|👀|„Ich sehe einen Vogel.“
+lesen|კითხვა (წიგნის)|📚|„Sie liest ein Buch.“
+schreiben|წერა|✍️|„Ich schreibe eine E-Mail.“
+verstehen|გაგება|🧠|„Ich verstehe das nicht.“
+wissen|ცოდნა (ფაქტის)|🤓|„Ich weiß es nicht.“
+kennen|ცნობა, ცოდნა (ადამიანის)|🤝|„Kennst du Anna?“
+kaufen|ყიდვა|🛍️|„Ich kaufe Brot.“
+bezahlen|გადახდა|💳|„Ich möchte bitte bezahlen.“
+kosten|ღირება|🏷️|„Was kostet das?“
+kochen|საჭმლის მომზადება; დუღილი|🍳|„Er kocht eine Suppe.“`},
+{id:'a1vb2',lv:'A1',name:'პირველი ზმნები, 2',words:`
+geben|მიცემა|🤲|„Gib mir bitte das Buch!“
+nehmen|აღება|🫴|„Ich nehme den Salat.“
+bringen|მოტანა|📦|„Bringen Sie mir bitte ein Wasser!“
+finden|პოვნა|🔎|„Ich finde meinen Schlüssel nicht.“
+brauchen|დაჭირვება, საჭიროება|🧰|„Ich brauche Hilfe.“
+helfen|დახმარება|🆘|„Kannst du mir helfen?“
+lieben|სიყვარული (მოქმედება)|❤️|„Ich liebe dich.“
+leben|ცხოვრება, სიცოცხლე (მოქმედება)|🌱|„Meine Großeltern leben auf dem Land.“
+öffnen|გაღება|📂|„Öffnen Sie bitte das Fenster!“
+beginnen|დაწყება|▶️|„Der Film beginnt um acht.“
+stehen|დგომა|🧍|„Der Mann steht an der Tür.“
+sitzen|ჯდომა (მჯდომარე ყოფნა)|🪑|„Wir sitzen im Café.“
+liegen|წოლა, დება (სადმე)|🛌|„Das Buch liegt auf dem Tisch.“
+laufen|სირბილი; სიარული|🏃|„Er läuft sehr schnell.“
+schwimmen|ცურვა|🏊|„Ich schwimme gern im Meer.“
+tanzen|ცეკვა|💃|„Sie tanzt sehr gut.“
+singen|სიმღერა (მოქმედება)|🎤|„Wir singen ein Lied.“
+lachen|სიცილი|😂|„Das Kind lacht.“
+weinen|ტირილი|😢|„Warum weinst du?“
+fliegen|ფრენა|🛫|„Wir fliegen nach Wien.“
+reisen|მოგზაურობა (მოქმედება)|🌍|„Ich reise gern.“
+besuchen|სტუმრობა, მონახულება|🏡|„Ich besuche meine Oma.“
+treffen|შეხვედრა (მოქმედება)|👋|„Ich treffe heute Freunde.“
+zeigen|ჩვენება|👉|„Zeig mir das Foto!“
+telefonieren|ტელეფონზე ლაპარაკი|📞|„Sie telefoniert mit Mama.“
+anrufen|დარეკვა|📲|განცალკევებადია: „Ich rufe dich morgen an.“
+aufstehen|ადგომა|🌅|განცალკევებადია: „Ich stehe um sieben auf.“
+fernsehen|ტელევიზორის ყურება|📺|განცალკევებადია: „Am Abend sehe ich fern.“
+duschen|შხაპის მიღება|🚿|„Ich dusche am Morgen.“
+waschen|რეცხვა, დაბანა|🧺|„Ich wasche meine Hände.“
+bleiben|დარჩენა|🏠|„Ich bleibe heute zu Hause.“
+regnen|წვიმა (მოქმედება)|🌧️|„Es regnet heute.“`},
+{id:'a1mod',lv:'A1',name:'შეიძლება, მინდა, უნდა',words:`
+können|შეძლება|💪|„Ich kann schwimmen.“
+müssen|იძულება: უნდა, აუცილებელია|❗|„Ich muss arbeiten.“
+wollen|ნდომა|🎯|„Ich will schlafen.“
+möchten|სურვილი (თავაზიანად: მსურს)|🙏|„Ich möchte einen Kaffee.“
+dürfen|უფლების ქონა|🆗|„Darf ich hier sitzen?“
+sollen|ვალდებულება (სხვისი თხოვნით)|📋|„Der Arzt sagt, ich soll viel trinken.“
+mögen|მოწონება|👍|„Ich mag Katzen.“
+gern|სიამოვნებით|😊|„Ich lese gern.“
+nicht|არ|🚫|„Ich komme nicht.“
+kein|არც ერთი, არანაირი|0️⃣|„Ich habe kein Geld.“`},
+{id:'a1adj',lv:'A1',name:'როგორია?',words:`
+gut|კარგი|👍|„Das ist gut.“
+schlecht|ცუდი|👎|„Das Wetter ist schlecht.“
+groß|დიდი|🐘|„Das Haus ist groß.“
+klein|პატარა|🐁|„Die Maus ist klein.“
+neu|ახალი|✨|„Mein Handy ist neu.“
+alt|ძველი; მოხუცი|🏚️|„Das Auto ist alt.“
+jung|ახალგაზრდა|🧒|„Sie ist noch jung.“
+schön|ლამაზი|🌹|„Die Blume ist schön.“
+hässlich|მახინჯი|👹|„Das Bild ist hässlich.“
+lang|გრძელი|📏|„Der Weg ist lang.“
+kurz|მოკლე|✂️|„Der Film ist kurz.“
+hoch|მაღალი (შენობა, მთა)|🏔️|„Der Berg ist hoch.“
+schnell|სწრაფი|🐆|„Das Auto ist schnell.“
+langsam|ნელი|🐌|„Bitte sprechen Sie langsam!“
+teuer|ძვირი|💎|„Das ist zu teuer!“
+billig|იაფი|🪙|„Das T-Shirt ist billig.“
+leicht|მსუბუქი; ადვილი|🪶|„Die Tasche ist leicht.“
+schwer|მძიმე; ძნელი|🏋️|„Der Koffer ist schwer.“
+einfach|მარტივი|🧩|„Die Frage ist einfach.“
+richtig|სწორი|✔️|„Die Antwort ist richtig.“
+falsch|არასწორი|✖️|„Das ist leider falsch.“
+offen|ღია (არა დაკეტილი)|🔓|„Die Tür ist offen.“
+geschlossen|დაკეტილი|🔒|„Das Geschäft ist geschlossen.“
+frei|თავისუფალი|🕊️|„Ist hier noch frei?“
+voll|სავსე|🈵|„Der Bus ist voll.“
+leer|ცარიელი|🫙|„Die Flasche ist leer.“
+nett|სასიამოვნო, თავაზიანი|😇|„Die Leute sind nett.“
+glücklich|ბედნიერი|😄|„Ich bin so glücklich!“
+traurig|მოწყენილი|😢|„Warum bist du traurig?“
+wichtig|მნიშვნელოვანი|❗|„Das ist sehr wichtig.“
+interessant|საინტერესო|🧐|„Das Buch ist interessant.“
+langweilig|მოსაწყენი|🥱|„Der Film ist langweilig.“
+sauber|სუფთა|🧽|„Die Küche ist sauber.“
+schmutzig|ჭუჭყიანი|🐷|„Die Schuhe sind schmutzig.“`},
+{id:'a1kle2',lv:'A1',name:'პატარა მნიშვნელოვანი სიტყვები',words:`
+wer|ვინ|🕵️|„Wer ist das?“
+was|რა|❔|„Was ist das?“
+wo|სად (არის)|📍|„Wo wohnst du?“
+wohin|საით, სად (მიდიხარ)|🧭|„Wohin gehst du?“
+woher|საიდან|🌍|„Woher kommen Sie?“
+wann|როდის|🕰️|„Wann kommst du?“
+wie|როგორ|🤔|„Wie heißt du?“
+warum|რატომ|🧐|„Warum lernst du Deutsch?“
+wie viel|რამდენი|🔢|„Wie viel kostet das?“
+und|და (კავშირი)|➕|„du und ich“
+oder|ან|🔀|„Tee oder Kaffee?“
+aber|მაგრამ|↔️|„Ich bin müde, aber glücklich.“
+denn|ვინაიდან|🔗|„Ich bleibe zu Hause, denn ich bin krank.“
+mit|-თან ერთად, -ით|🤝|„Ich komme mit Anna.“
+ohne|გარეშე|🚫|„Kaffee ohne Milch“
+in|-ში|📥|„Ich wohne in Berlin.“
+auf|-ზე (ზემოდან)|🔝|„Das Buch liegt auf dem Tisch.“
+unter|ქვეშ|⬇️|„Die Katze ist unter dem Bett.“
+neben|გვერდით|↔️|„Die Bank ist neben der Post.“
+für|-თვის|🎁|„Das ist für dich.“
+nach|-კენ (ქალაქში, ქვეყანაში); შემდეგ|🧭|„Ich fahre nach Hamburg.“
+aus|-დან (წარმოშობა)|🌐|„Ich bin aus Georgien.“
+sehr|ძალიან|❗|„Das ist sehr gut.“
+auch|აგრეთვე, -ც|➕|„Ich komme auch.“
+nur|მხოლოდ|☝️|„Ich habe nur fünf Euro.“
+schon|უკვე|☑️|„Bist du schon da?“
+noch|ჯერ კიდევ|⏳|„Ich bin noch im Büro.“
+viel|ბევრი|🗻|„Ich habe viel Arbeit.“
+wenig|ცოტა|🤏|„Ich habe wenig Zeit.“
+alles|ყველაფერი|💯|„Ist das alles?“
+nichts|არაფერი|🕳️|„Ich habe nichts gesagt.“
+immer|ყოველთვის|♾️|„Er kommt immer spät.“
+oft|ხშირად|🔁|„Ich koche oft.“
+manchmal|ზოგჯერ|🌓|„Manchmal esse ich Pizza.“
+nie|არასდროს|🙅|„Ich trinke nie Bier.“
+vielleicht|ალბათ, შეიძლება|🤷|„Vielleicht komme ich morgen.“
+zusammen|ერთად|👫|„Wir lernen zusammen.“`},
+{id:'a1gel',lv:'A1',name:'ფული და თავისუფალი დრო',words:`
+das Geld|ფული|💰|„Ich habe kein Geld.“
+der Euro|ევრო|💶|„Das macht zehn Euro.“
+der Preis|ფასი|🏷️|„Der Preis ist gut.“
+das Kilo|კილო|⚖️|„ein Kilo Kartoffeln“
+die Karte|ბარათი; რუკა|💳|„Kann ich mit Karte bezahlen?“
+das Hobby|ჰობი|🎨|„Was sind deine Hobbys?“
+die Musik|მუსიკა|🎵|„Ich höre gern Musik.“
+das Lied|სიმღერა|🎶|„Das Lied ist schön.“
+der Film|ფილმი|🎞️|„Der Film ist lang.“
+der Sport|სპორტი|🏋️|„Ich mache gern Sport.“
+der Fußball|ფეხბურთი|⚽|„Er spielt Fußball.“
+die Gitarre|გიტარა|🎸|„Sie spielt Gitarre.“
+die Party|წვეულება|🥳|„Am Samstag ist eine Party.“
+der Gast|სტუმარი|🧑‍🤝‍🧑|„Heute kommen Gäste.“
+das Internet|ინტერნეტი|🌐|„Das Internet ist langsam.“
+die E-Mail|ელფოსტის წერილი|📧|„Ich schreibe dir eine E-Mail.“`},
+{id:'a2per',lv:'A2',name:'ადამიანები და ურთიერთობები',words:`
+der Mensch|ადამიანი|🧍|„Alle Menschen sind verschieden.“
+der Erwachsene|ზრდასრული|🧑|„Ein Erwachsener und zwei Kinder, bitte.“
+der Jugendliche|მოზარდი|🧑‍🎤|„Viele Jugendliche treffen sich im Park.“
+der Nachbar|მეზობელი (კაცი)|🏘️|„Unser Nachbar ist sehr freundlich.“
+die Nachbarin|მეზობელი (ქალი)|🏡|„Meine Nachbarin hat zwei Hunde.“
+der Verwandte|ნათესავი|👪|„Zur Hochzeit kommen alle Verwandten.“
+der Cousin|ბიძაშვილი, დეიდაშვილი (ბიჭი)|👦|„Mein Cousin lebt in Hamburg.“
+die Cousine|ბიძაშვილი, დეიდაშვილი (გოგო)|👧|„Meine Cousine studiert Medizin.“
+der Enkel|შვილიშვილი|👶|„Oma hat fünf Enkel.“
+die Großeltern|ბებია და ბაბუა|👵|„In den Ferien besuche ich meine Großeltern.“
+der Neffe|ძმისშვილი, დისშვილი (ბიჭი)|🧒|„Mein Neffe ist drei Jahre alt.“
+die Nichte|ძმისშვილი, დისშვილი (გოგო)|👧|„Meine Nichte malt gern.“
+der Zwilling|ტყუპისცალი|👯|„Die Brüder sind Zwillinge.“
+der Partner|პარტნიორი, მეწყვილე|💑|„Sie wohnt mit ihrem Partner zusammen.“
+die Hochzeit|ქორწილი|💒|„Wir sind zur Hochzeit eingeladen.“
+die Liebe|სიყვარული|💘|„Es war Liebe auf den ersten Blick.“
+das Paar|წყვილი|👩‍❤️‍👨|„ein junges Paar“; „ein Paar Schuhe“
+der Single|მარტოხელა|🧍‍♂️|„Er ist seit einem Jahr Single.“
+der Fremde|უცხო ადამიანი|👤|„Ein Fremder hat mir geholfen.“
+der Ausländer|უცხოელი|🌍|„In der Stadt leben viele Ausländer.“
+geschieden|განქორწინებული|💔|„Meine Eltern sind geschieden.“
+geboren|დაბადებული|🐣|„Ich bin 1995 geboren.“
+heiraten|დაქორწინება|💍|„Sie heiraten im Sommer.“
+kennenlernen|გაცნობა|🤝|„Wo habt ihr euch kennengelernt?“
+küssen|კოცნა|😘|„Sie küsst das Baby.“
+umarmen|ჩახუტება|🫂|„Er umarmt seine Mutter.“`},
+{id:'a2cha',lv:'A2',name:'ხასიათი და გრძნობები',words:`
+freundlich|მეგობრული, თავაზიანი|😊|„Die Verkäuferin ist sehr freundlich.“
+unfreundlich|უხეში, არათავაზიანი|😠|„Der Kellner war unfreundlich.“
+höflich|ზრდილობიანი|🎩|„Bitte sei höflich!“
+lustig|მხიარული, სასაცილო|🤣|„Der Film war sehr lustig.“
+fröhlich|მხიარული (განწყობა)|😃|„Sie ist immer fröhlich.“
+ernst|სერიოზული|😐|„Warum bist du so ernst?“
+ruhig|წყნარი|🤫|„Hier ist es schön ruhig.“
+nervös|ანერვიულებული|😬|„Vor der Prüfung bin ich nervös.“
+böse|ბოროტი; ნაწყენი|😡|„Bist du mir böse?“
+wütend|გაბრაზებული|🤬|„Er ist wütend auf seinen Chef.“
+froh|გახარებული|🙂|„Ich bin froh, dass du da bist.“
+zufrieden|კმაყოფილი|😌|„Ich bin mit der Wohnung zufrieden.“
+unzufrieden|უკმაყოფილო|😒|„Der Kunde ist unzufrieden.“
+überrascht|გაკვირვებული|😲|„Ich war sehr überrascht.“
+klug|ჭკვიანი|🦉|„Das ist eine kluge Frage.“
+dumm|სულელი|🐑|„Das war ein dummer Fehler.“
+sympathisch|სიმპათიური, სასიამოვნო|🥰|„Ich finde ihn sympathisch.“
+ehrlich|პატიოსანი, გულწრფელი|🤞|„Sei bitte ehrlich!“
+lieb|საყვარელი, კეთილი|🧸|„Das ist lieb von dir!“
+verliebt|შეყვარებული|😍|„Er ist in Anna verliebt.“
+allein|მარტო|🧍|„Ich wohne allein.“
+aufgeregt|აღელვებული|🤩|„Die Kinder sind aufgeregt.“
+die Angst|შიში|😨|„Ich habe Angst vor Hunden.“
+die Freude|სიხარული|🎈|„Das macht mir Freude.“
+das Gefühl|გრძნობა|💓|„Das ist ein schönes Gefühl.“
+das Glück|ბედნიერება; იღბალი|🍀|„Viel Glück!“
+das Pech|უიღბლობა|🐈‍⬛|„So ein Pech!“
+die Laune|ხასიათი (დღევანდელი)|🎭|„Sie hat heute gute Laune.“`},
+{id:'a2aus',lv:'A2',name:'ჩაცმა და გარეგნობა',words:`
+hübsch|ლამაზი, კოხტა|💃|„Das ist ein hübsches Kleid.“
+dick|მსუქანი; სქელი|🐻|„Das Buch ist sehr dick.“
+dünn|გამხდარი; თხელი|🥢|„Die Jacke ist zu dünn.“
+stark|ძლიერი|💪|„Er ist sehr stark.“
+schwach|სუსტი|🪫|„Nach der Krankheit war sie schwach.“
+blond|ქერა|👱|„Sie hat blonde Haare.“
+lockig|ხუჭუჭა|👩‍🦱|„Er hat lockige Haare.“
+glatt|სწორი (თმა); მოლიპული|🧊|„Vorsicht, die Straße ist glatt!“
+elegant|ელეგანტური|🕴️|„Du siehst elegant aus.“
+modern|თანამედროვე|🏙️|„eine moderne Wohnung“
+modisch|მოდური|👠|„Er trägt modische Schuhe.“
+die Mode|მოდა|🛍️|„Sie interessiert sich für Mode.“
+die Krawatte|ჰალსტუხი|👔|„Er trägt heute eine Krawatte.“
+der Gürtel|ქამარი|🪢|„Die Hose ist zu weit, ich brauche einen Gürtel.“
+die Unterwäsche|საცვალი|🩲|„Pack genug Unterwäsche ein!“
+der Schlafanzug|პიჟამა|🌙|„Die Kinder sind schon im Schlafanzug.“
+der Badeanzug|საცურაო კოსტიუმი|🩱|„Vergiss den Badeanzug nicht!“
+der Knopf|ღილი; ღილაკი|🔘|„Am Hemd fehlt ein Knopf.“
+der Ring|ბეჭედი|💍|„ein Ring aus Gold“
+der Ohrring|საყურე|👂|„Die Ohrringe sind ein Geschenk.“
+das Parfüm|სუნამო|🌺|„Dein Parfüm riecht gut.“
+die Sonnenbrille|მზის სათვალე|🕶️|„Im Sommer trage ich eine Sonnenbrille.“
+aussehen|გამოყურება|👀|„Du siehst müde aus.“
+anziehen|ჩაცმა|🧥|„Zieh dich warm an!“
+ausziehen|გახდა|👟|„Bitte ziehen Sie die Schuhe aus.“
+tragen|ტარება (ტანსაცმლის; ხელით)|🎒|„Sie trägt eine schwarze Jacke.“
+passen|მორგება, შესაფერისობა|👌|„Die Hose passt mir nicht.“`},
+{id:'a2woh',lv:'A2',name:'ავეჯი და საოჯახო ნივთები',words:`
+die Möbel|ავეჯი|🛋️|„Wir kaufen neue Möbel.“
+der Sessel|სავარძელი|💺|„Opa schläft im Sessel.“
+der Schreibtisch|საწერი მაგიდა|🖥️|„Der Schreibtisch steht am Fenster.“
+die Treppe|კიბე (სახლში)|🪜|„Er geht die Treppe hoch.“
+der Aufzug|ლიფტი|🛗|„Der Aufzug ist kaputt.“
+der Stock|სართული|🏢|„Wir wohnen im dritten Stock.“
+das Erdgeschoss|პირველი სართული (მიწის დონეზე)|🚪|ჩვენი პირველი სართული გერმანიაში Erdgeschoss-ია, ხოლო „erster Stock“ ჩვენი მეორეა.
+der Keller|სარდაფი|🕸️|„Der Wein ist im Keller.“
+das Dach|სახურავი|🏠|„Auf dem Dach sitzt ein Vogel.“
+der Eingang|შესასვლელი|➡️|„Der Eingang ist links.“
+der Ausgang|გასასვლელი|⬅️|„Wo ist der Ausgang?“
+der Flur|დერეფანი|🚶|„Die Schuhe stehen im Flur.“
+die Garage|გარაჟი|🚗|„Das Auto steht in der Garage.“
+das Kinderzimmer|საბავშვო ოთახი|🧸|„Im Kinderzimmer liegt viel Spielzeug.“
+das Waschbecken|ხელსაბანი, ნიჟარა|🚰|„Das Waschbecken ist sauber.“
+die Badewanne|აბაზანა (ვანა)|🛁|„Ich liege gern in der Badewanne.“
+die Waschmaschine|სარეცხი მანქანა|🧺|„Die Waschmaschine läuft.“
+die Wäsche|სარეცხი|👕|„Ich muss heute Wäsche waschen.“
+der Müll|ნაგავი|🗑️|„Bring bitte den Müll raus!“
+der Mülleimer|ნაგვის ურნა|🚮|„Der Mülleimer ist voll.“
+die Pfanne|ტაფა|🍳|„Das Ei ist in der Pfanne.“
+die Schüssel|ჯამი (დიდი)|🥣|„eine Schüssel Salat“
+der Backofen|ღუმელი (სამზარეულოს)|♨️|„Der Kuchen ist im Backofen.“
+die Mikrowelle|მიკროტალღური ღუმელი|📟|„Ich mache die Suppe in der Mikrowelle warm.“
+die Kerze|სანთელი|🕯️|„Auf dem Tisch steht eine Kerze.“
+die Uhrzeit|დრო (საათის მიხედვით)|🕒|„Datum und Uhrzeit“
+der Wecker|მაღვიძარა|⏰|„Der Wecker klingelt um sechs.“
+die Wohngemeinschaft|საერთო ბინა (თანამაცხოვრებლებით)|👥|ყოველდღიურად ამბობენ: „die WG“. „Ich wohne in einer WG.“
+das Zuhause|საკუთარი სახლი, კერა|🏡|„Tiflis ist mein Zuhause.“
+das Spielzeug|სათამაშო|🪀|„Das Kind bekommt ein neues Spielzeug.“`},
+{id:'a2ess',lv:'A2',name:'რესტორანი და სამზარეულო',words:`
+die Speisekarte|მენიუ|📜|„Die Speisekarte, bitte!“
+die Vorspeise|წინა კერძი|🥗|„Als Vorspeise nehme ich eine Suppe.“
+das Hauptgericht|მთავარი კერძი|🍛|„Das Hauptgericht war sehr gut.“
+das Trinkgeld|გასამრჯელო მიმტანს|💶|„In Deutschland gibt man etwa zehn Prozent Trinkgeld.“
+die Portion|ულუფა|🍽️|„Die Portion ist sehr groß.“
+das Menü|კომპლექსური კერძი|🍱|ფრთხილად: Menü კერძების ნაკრებია, მენიუს ფურცელი კი „die Speisekarte“.
+das Rezept|რეცეპტი|📝|ექიმის რეცეპტიც Rezept-ია: „Ich brauche ein Rezept.“
+das Schnitzel|შნიცელი|🍖|„Ich nehme das Schnitzel mit Pommes.“
+das Würstchen|სოსისი|🌭|„Würstchen mit Senf“
+der Senf|მდოგვი|🟡|„Möchten Sie Senf oder Ketchup?“
+das Öl|ზეთი|🫒|„Salat mit Essig und Öl“
+die Soße|სოუსი|🥫|„Die Soße ist scharf.“
+die Sahne|ნაღები|🥛|„Kuchen mit Sahne“
+der Joghurt|იოგურტი|🥣|„Zum Frühstück esse ich Joghurt.“
+der Quark|ხაჭო|🧀|„Brot mit Quark“
+die Marmelade|მურაბა, ჯემი|🍓|„Brötchen mit Butter und Marmelade“
+das Müsli|მიუსლი|🥣|„Morgens esse ich Müsli.“
+der Keks|ორცხობილა|🍪|„Möchtest du einen Keks?“
+die Torte|ტორტი|🎂|„Die Torte ist für das Geburtstagskind.“
+das Bonbon|კანფეტი|🍬|„Das Kind isst ein Bonbon.“
+die Nuss|თხილი, კაკალი|🥜|„Ich darf keine Nüsse essen.“
+die Melone|საზამთრო, ნესვი|🍉|„Im Sommer esse ich gern Melone.“
+die Ananas|ანანასი|🍍|„Pizza mit Ananas?“
+die Himbeere|ჟოლო|🍨|„Eis mit heißen Himbeeren“
+der Kohl|კომბოსტო|🥬|„Der Kohl ist gesund.“
+der Mais|სიმინდი|🌽|„Salat mit Mais“
+die Erbse|ბარდა (მარცვალი)|🫛|„Erbsen und Karotten“
+der Spinat|ისპანახი|🥬|„Kinder mögen oft keinen Spinat.“
+das Rindfleisch|საქონლის ხორცი|🐄|„Suppe mit Rindfleisch“
+das Schweinefleisch|ღორის ხორცი|🐖|„Ich esse kein Schweinefleisch.“
+das Mineralwasser|მინერალური წყალი|🫧|„Mineralwasser mit oder ohne Kohlensäure?“
+der Sekt|ცქრიალა ღვინო|🥂|„An Silvester trinken wir Sekt.“
+die Limonade|ლიმონათი|🍹|„eine kalte Limonade“
+der Becher|ჭიქა (ქაღალდის, პლასტმასის)|🥤|„ein Becher Kaffee zum Mitnehmen“
+die Dose|ქილა, თუნუქის კოლოფი|🥫|„eine Dose Cola“
+die Scheibe|ნაჭერი (პურის, ძეხვის)|🍞|„zwei Scheiben Brot“
+frisch|ახალი (საჭმელი), გრილი|🥬|„Das Brot ist ganz frisch.“
+scharf|ცხარე; ბასრი|🌶️|„Das Essen ist zu scharf.“
+sauer|მჟავე; გაბრაზებული|🍋|„Die Zitrone ist sauer.“
+salzig|მარილიანი|🧂|„Die Suppe ist zu salzig.“
+fett|ცხიმიანი|🍟|„Das Fleisch ist mir zu fett.“
+satt|მაძღარი|😋|„Danke, ich bin satt.“
+hungrig|მშიერი|🐺|„Seid ihr hungrig?“
+durstig|მწყურვალი|🏜️|„Nach dem Sport bin ich durstig.“
+schmecken|გემოს ქონა, მოწონება (საჭმლის)|👅|„Schmeckt es dir?“
+probieren|გასინჯვა, ცდა|🥄|„Möchten Sie den Käse probieren?“
+schneiden|ჭრა|🔪|„Schneiden Sie die Tomaten klein.“
+grillen|მწვადის შეწვა, გრილზე შეწვა|🍖|„Am Sonntag grillen wir im Park.“
+mischen|შერევა|🥣|„Mischen Sie Mehl und Zucker.“`},
+{id:'a2kau',lv:'A2',name:'მაღაზია, ფული და ფოსტა',words:`
+das Kaufhaus|უნივერმაღი|🏬|„Im Kaufhaus gibt es alles.“
+das Einkaufszentrum|სავაჭრო ცენტრი|🛍️|„Wir treffen uns im Einkaufszentrum.“
+die Metzgerei|ხორცის მაღაზია|🥩|„Die Wurst kaufe ich in der Metzgerei.“
+die Drogerie|ჰიგიენის საშუალებების მაღაზია|🧴|„Shampoo gibt es in der Drogerie.“
+der Kiosk|ჯიხური|📰|„Am Kiosk kaufe ich eine Zeitung.“
+die Kasse|სალარო|🧾|„Bitte zahlen Sie an der Kasse.“
+der Einkaufswagen|საყიდლების ურიკა|🛒|„Für den Einkaufswagen brauche ich eine Münze.“
+die Tüte|პარკი (საყიდლების)|🛍️|„Brauchen Sie eine Tüte?“
+das Angebot|შეთავაზება; აქცია|📢|„Äpfel sind heute im Angebot.“
+der Cent|ცენტი|🪙|„Das kostet neunzig Cent.“
+die Münze|მონეტა|🪙|„Ich habe nur Münzen.“
+der Geldschein|ქაღალდის ფული|💵|„ein Geldschein von fünfzig Euro“
+das Kleingeld|ხურდა|👛|„Haben Sie Kleingeld?“
+bar|ნაღდი ფულით|💶|„Zahlen Sie bar oder mit Karte?“
+die Kreditkarte|საკრედიტო ბარათი|💳|„Nehmen Sie Kreditkarten?“
+das Konto|ანგარიში (ბანკის)|🏦|„Ich möchte ein Konto eröffnen.“
+der Geldautomat|ბანკომატი|🏧|„Wo ist der nächste Geldautomat?“
+der Geldbeutel|საფულე|👛|„Ich habe meinen Geldbeutel verloren.“
+die Öffnungszeiten|სამუშაო საათები (მაღაზიის)|🕘|„Wie sind die Öffnungszeiten?“
+das Gramm|გრამი|⚖️|„200 Gramm Schinken, bitte.“
+der Liter|ლიტრი|🥛|„ein Liter Milch“
+das Pfund|ნახევარი კილო|🏋️|გერმანიაში ein Pfund 500 გრამია: „ein Pfund Tomaten“.
+das Stück|ცალი, ნაჭერი|🍰|„ein Stück Kuchen“
+das Paket|ამანათი|📦|„Heute kommt ein Paket.“
+die Packung|შეკვრა, კოლოფი|📦|„eine Packung Kekse“
+die Briefmarke|საფოსტო მარკა|📮|„Ich brauche eine Briefmarke.“
+der Briefkasten|საფოსტო ყუთი|📬|„Der Brief liegt im Briefkasten.“
+der Schalter|სალარო, სარკმელი (ბანკში, ფოსტაში)|🪟|„Fragen Sie bitte am Schalter.“
+schicken|გაგზავნა|📤|„Ich schicke dir ein Foto.“
+bekommen|მიღება|📥|ფრთხილად: არ ნიშნავს „become“-ს! „Ich habe einen Brief bekommen.“
+zählen|თვლა, დათვლა|🧮|„Das Kind zählt bis zehn.“`},
+{id:'a2ges',lv:'A2',name:'ექიმთან',words:`
+der Schmerz|ტკივილი|⚡|„Ich habe starke Schmerzen.“
+die Kopfschmerzen|თავის ტკივილი|🤕|„Ich habe Kopfschmerzen.“
+die Bauchschmerzen|მუცლის ტკივილი|🤢|„Das Kind hat Bauchschmerzen.“
+die Erkältung|გაციება|🤧|„Ich habe eine leichte Erkältung.“
+die Grippe|გრიპი|🦠|„Er liegt mit Grippe im Bett.“
+der Schnupfen|სურდო|👃|„Ich habe Schnupfen.“
+der Husten|ხველა|😷|„Der Husten ist schon besser.“
+die Krankheit|დაავადება|🏥|„Das ist keine schlimme Krankheit.“
+die Gesundheit|ჯანმრთელობა|🍏|დაცემინებისას ამბობენ: „Gesundheit!“
+das Medikament|წამალი|💊|„Nehmen Sie Medikamente?“
+die Tablette|აბი|💊|„dreimal am Tag eine Tablette“
+die Salbe|მალამო|🧴|„Die Salbe hilft gut.“
+das Pflaster|პლასტირი|🩹|„Hast du ein Pflaster?“
+der Patient|პაციენტი|🛌|„Der Patient wartet.“
+die Praxis|ექიმის კაბინეტი|🩺|„Die Praxis ist heute geschlossen.“
+das Wartezimmer|მოსაცდელი ოთახი|🪑|„Bitte gehen Sie ins Wartezimmer.“
+der Termin|დანიშნული ვიზიტი, შეხვედრა|📅|„Ich habe um zehn einen Termin.“
+der Krankenpfleger|ექთანი (კაცი)|👨‍⚕️|„Der Krankenpfleger hilft den Patienten.“
+das Knie|მუხლი|🦵|„Mein Knie tut weh.“
+die Schulter|მხარი|🤷|„Er hat breite Schultern.“
+die Brust|მკერდი|🫁|„Ich habe Schmerzen in der Brust.“
+der Magen|კუჭი|🥴|„Mein Magen ist leer.“
+das Blut|სისხლი|🩸|„Ich kann kein Blut sehen.“
+die Lippe|ტუჩი|👄|„Meine Lippen sind trocken.“
+die Zunge|ენა (პირში)|👅|„Zeigen Sie mir bitte die Zunge.“
+gebrochen|მოტეხილი|🦴|„Mein Arm ist gebrochen.“
+schwanger|ორსული|🤰|„Sie ist im fünften Monat schwanger.“
+wehtun|ტკივილი (ზმნა)|🤕|„Wo tut es weh?“
+rauchen|მოწევა (სიგარეტის)|🚬|„Hier darf man nicht rauchen.“
+untersuchen|გასინჯვა, გამოკვლევა|🔬|„Der Arzt untersucht das Kind.“
+fühlen|გრძნობა (ზმნა)|💗|„Wie fühlen Sie sich heute?“
+Gute Besserung!|მალე გამოჯანმრთელებას გისურვებ!|💐|„Du bist krank? Gute Besserung!“`},
+{id:'a2rei',lv:'A2',name:'მოგზაურობა და სასტუმრო',words:`
+die Ferien|არდადეგები|🏖️|„In den Ferien fahren wir weg.“
+der Tourist|ტურისტი|📸|„Im Sommer gibt es viele Touristen.“
+der Reiseführer|გზამკვლევი; გიდი|🧭|„Im Reiseführer steht viel über Berlin.“
+das Reisebüro|ტურისტული სააგენტო|🗺️|„Wir haben die Reise im Reisebüro gebucht.“
+der Pass|პასპორტი|🛂|„Vergiss deinen Pass nicht!“
+der Ausweis|პირადობის დამადასტურებელი|🪪|„Ihren Ausweis, bitte!“
+das Visum|ვიზა|📑|„Brauche ich ein Visum?“
+der Flug|ფრენა, რეისი|🛫|„Der Flug dauert drei Stunden.“
+das Ticket|ბილეთი|🎟️|„Die Tickets sind sehr teuer.“
+der Strand|პლაჟი|🏖️|„Wir liegen am Strand.“
+die Insel|კუნძული|🏝️|„Sylt ist eine Insel.“
+die Küste|სანაპირო|🌊|„Wir fahren an die Küste.“
+das Ausland|საზღვარგარეთი|🌐|„Er arbeitet im Ausland.“
+die Heimat|სამშობლო|🏡|„Georgien ist meine Heimat.“
+das Doppelzimmer|ორადგილიანი ნომერი|🛏️|„ein Doppelzimmer für zwei Nächte“
+das Einzelzimmer|ერთადგილიანი ნომერი|🛌|„Ein Einzelzimmer mit Bad, bitte.“
+die Rezeption|მიმღები (სასტუმროში)|🛎️|„Der Schlüssel ist an der Rezeption.“
+die Übernachtung|ღამისთევა|🌙|„Übernachtung mit Frühstück“
+die Jugendherberge|ახალგაზრდული ჰოსტელი|🎒|„Die Jugendherberge ist billig.“
+das Zelt|კარავი|⛺|„Wir schlafen im Zelt.“
+der Campingplatz|კემპინგი|🏕️|„Der Campingplatz liegt am See.“
+der Bahnsteig|ბაქანი|🚉|„Der Zug steht am Bahnsteig drei.“
+das Gleis|ლიანდაგი, ბაქნის ნომერი|🛤️|„Der Zug fährt von Gleis sieben.“
+der Fahrplan|მოძრაობის განრიგი|🕘|„Hast du den Fahrplan?“
+die Abfahrt|გასვლა (მატარებლის)|🚆|„Die Abfahrt ist um 9:15 Uhr.“
+die Ankunft|ჩამოსვლა|🛬|„Die Ankunft ist um zwölf.“
+die Fahrt|მგზავრობა|🚌|„Die Fahrt dauert zwei Stunden.“
+der Stadtplan|ქალაქის რუკა|🗺️|„Haben Sie einen Stadtplan?“
+die Postkarte|ღია ბარათი|🖼️|„Schreib mir eine Postkarte!“
+das Souvenir|სუვენირი|🎁|„Ich kaufe ein Souvenir für Mama.“
+die Welt|სამყარო, მსოფლიო|🌍|„Sie reist um die ganze Welt.“
+buchen|დაჯავშნა (მოგზაურობის)|🖱️|„Ich habe ein Hotel gebucht.“
+reservieren|დარეზერვება|📖|„Ich möchte einen Tisch reservieren.“
+übernachten|ღამის გათევა|🌃|„Wir übernachten bei Freunden.“
+abfahren|გამგზავრება|🚉|„Der Zug fährt um acht ab.“
+ankommen|ჩასვლა, მისვლა|🏁|„Wann kommst du in Köln an?“
+abfliegen|გაფრენა|🛫|„Das Flugzeug fliegt um sechs ab.“
+einsteigen|ჩაჯდომა (ტრანსპორტში)|🚌|„Bitte schnell einsteigen!“
+aussteigen|ჩამოსვლა (ტრანსპორტიდან)|🚏|„An der nächsten Station steigen wir aus.“
+packen|ჩალაგება|🧳|„Hast du den Koffer schon gepackt?“`},
+{id:'a2sta',lv:'A2',name:'ქალაქში',words:`
+das Zentrum|ცენტრი|🎯|„Das Hotel liegt im Zentrum.“
+die Altstadt|ძველი ქალაქი|🏰|„Die Altstadt ist sehr schön.“
+das Schloss|სასახლე; საკეტი|🏰|„Wir besichtigen das Schloss.“
+die Burg|ციხე-კოშკი|🏯|„Die Burg steht auf einem Berg.“
+der Dom|ტაძარი (მთავარი)|⛪|„der Kölner Dom“
+das Theater|თეატრი|🎭|„Heute Abend gehen wir ins Theater.“
+die Bibliothek|ბიბლიოთეკა|📚|„Ich lerne in der Bibliothek.“
+der Kindergarten|საბავშვო ბაღი|🧸|„Mein Sohn geht in den Kindergarten.“
+die Ampel|შუქნიშანი|🚦|„Die Ampel ist rot.“
+die Ecke|კუთხე|📐|„Der Supermarkt ist um die Ecke.“
+die Station|სადგური, გაჩერება|🚇|„Noch zwei Stationen, dann sind wir da.“
+das Motorrad|მოტოციკლი|🏍️|„Er fährt Motorrad.“
+der Lastwagen|სატვირთო მანქანა|🚚|„Der Lastwagen ist sehr laut.“
+der Fahrer|მძღოლი|🚕|„Der Fahrer wartet unten.“
+das Benzin|ბენზინი|⛽|„Benzin ist teuer.“
+der Reifen|საბურავი|🛞|„Der Reifen ist kaputt.“
+die Autobahn|ავტოსტრადა|🛣️|„Auf der Autobahn fahren alle schnell.“
+das Schild|აბრა, ნიშანი|🪧|„Was steht auf dem Schild?“
+der Spaziergang|გასეირნება|🚶|„Wir machen einen Spaziergang.“
+die Nähe|სიახლოვე|📍|„Gibt es hier in der Nähe eine Bank?“
+parken|მანქანის დაყენება|🅿️|„Hier darf man nicht parken.“
+halten|გაჩერება; დაჭერა|✋|„Der Bus hält hier nicht.“
+tanken|საწვავის ჩასხმა|⛽|„Ich muss noch tanken.“
+spazieren gehen|სეირნობა|🌳|„Am Abend gehen wir spazieren.“
+zu Fuß|ფეხით|👣|„Ich gehe zu Fuß zur Arbeit.“
+drinnen|შიგნით|🏠|„Es regnet, wir bleiben drinnen.“
+draußen|გარეთ|🌳|„Die Kinder spielen draußen.“
+vorne|წინ|⬆️|„Der Fahrer sitzt vorne.“
+hinten|უკან, ბოლოში|⬇️|„Wir sitzen hinten im Bus.“
+drüben|იქით, გაღმა|👉|„Die Apotheke ist da drüben.“
+überall|ყველგან|🌐|„Ich habe dich überall gesucht.“
+irgendwo|სადღაც|🤷|„Mein Schlüssel ist irgendwo hier.“
+nirgends|არსად|🚫|„Ich finde meine Brille nirgends.“`},
+{id:'a2arb',lv:'A2',name:'სამუშაო და პროფესიები',words:`
+der Job|სამსახური (სასაუბრო)|💼|„Ich suche einen neuen Job.“
+die Stelle|სამუშაო ადგილი, პოზიცია|📌|„Die Stelle ist noch frei.“
+die Firma|ფირმა|🏢|„Die Firma hat 50 Mitarbeiter.“
+die Fabrik|ქარხანა|🏭|„Er arbeitet in einer Fabrik.“
+die Werkstatt|სახელოსნო|🔧|„Das Auto ist in der Werkstatt.“
+das Gehalt|ხელფასი|💶|„Das Gehalt kommt am Monatsende.“
+die Aufgabe|დავალება|✅|„Das ist eine leichte Aufgabe.“
+das Praktikum|სტაჟირება|🧑‍🎓|„Sie macht ein Praktikum in Berlin.“
+die Erfahrung|გამოცდილება|🧠|„Haben Sie Erfahrung als Kellner?“
+der Ingenieur|ინჟინერი|👷|„Mein Bruder ist Ingenieur.“
+der Mechaniker|მექანიკოსი|🔩|„Der Mechaniker repariert das Auto.“
+der Friseur|პარიკმახერი|💇|„Ich muss zum Friseur.“
+der Bäcker|მცხობელი|🥖|„Der Bäcker steht sehr früh auf.“
+der Bauer|გლეხი, ფერმერი|👨‍🌾|„Der Bauer hat zwanzig Kühe.“
+der Polizist|პოლიციელი|👮|„Fragen wir den Polizisten!“
+der Journalist|ჟურნალისტი|📰|„Der Journalist stellt viele Fragen.“
+der Sänger|მომღერალი|🎤|„Der Sänger ist sehr bekannt.“
+der Schauspieler|მსახიობი|🎬|„Mein Lieblingsschauspieler kommt aus Wien.“
+der Maler|მხატვარი; მღებავი|🖌️|„Der Maler streicht die Wand weiß.“
+der Sekretär|მდივანი|📠|„Der Sekretär schreibt den Brief.“
+die Hausfrau|დიასახლისი|🏠|„Meine Tante ist Hausfrau.“
+der Rentner|პენსიონერი|🧓|„Mein Opa ist Rentner.“
+der Babysitter|ძიძა|🍼|„Wir brauchen heute einen Babysitter.“
+der Drucker|პრინტერი|🖨️|„Der Drucker hat kein Papier.“
+das Formular|ფორმა, ბლანკი|📋|„Bitte füllen Sie das Formular aus.“
+das Dokument|დოკუმენტი|📄|„Ich brauche drei Dokumente.“
+der Kugelschreiber|კალამი (ბურთულიანი)|🖊️|„Haben Sie einen Kugelschreiber?“
+arbeitslos|უმუშევარი|📭|„Er ist seit März arbeitslos.“
+beruflich|სამსახურებრივად|👔|„Was machen Sie beruflich?“
+stressig|სტრესული|😫|„Mein Job ist sehr stressig.“
+beschäftigt|დაკავებული|🐝|„Ich bin gerade beschäftigt.“
+jobben|დროებით მუშაობა|🍔|„In den Ferien jobbt sie im Café.“`},
+{id:'a2ler',lv:'A2',name:'სკოლა და სწავლა',words:`
+das Fach|საგანი (სკოლაში)|📚|„Mein Lieblingsfach ist Musik.“
+der Unterricht|გაკვეთილი, სწავლება|👩‍🏫|„Der Unterricht beginnt um acht.“
+der Stundenplan|გაკვეთილების ცხრილი|🗓️|„Hast du den neuen Stundenplan?“
+die Note|ნიშანი, შეფასება|💯|გერმანიაში 1 საუკეთესო ნიშანია: „Sie hat eine Eins.“
+das Zeugnis|მოწმობა ნიშნებით, ატესტატი|📜|„Am Freitag gibt es Zeugnisse.“
+der Test|ტესტი|📝|„Der Test war leicht.“
+das Beispiel|მაგალითი|💡|„Können Sie ein Beispiel geben?“
+die Übung|სავარჯიშო|✏️|„Machen Sie bitte Übung drei.“
+der Text|ტექსტი|📃|„Lesen Sie den Text.“
+die Seite|გვერდი; მხარე|📖|„Öffnen Sie das Buch auf Seite zehn.“
+die Grammatik|გრამატიკა|🧩|„Die deutsche Grammatik ist nicht so schwer.“
+das Wörterbuch|ლექსიკონი|📕|„Such das Wort im Wörterbuch!“
+die Tafel|დაფა|🧑‍🏫|„Der Lehrer schreibt an die Tafel.“
+der Bleistift|ფანქარი|✏️|„Schreib mit dem Bleistift!“
+der Radiergummi|საშლელი|🧽|„Kann ich deinen Radiergummi haben?“
+das Lineal|სახაზავი|📏|„Ich brauche ein Lineal.“
+der Zettel|ფურცელი, ჩანაწერი|🗒️|„Schreib das auf einen Zettel!“
+die Universität|უნივერსიტეტი|🏛️|„Sie studiert an der Universität.“ სასაუბროდ: „die Uni“.
+die Mathematik|მათემატიკა|➗|„Mathematik ist mein Lieblingsfach.“
+die Geschichte|ისტორია; ამბავი|📜|„Erzähl mir eine Geschichte!“
+die Biologie|ბიოლოგია|🧬|„In Biologie lernen wir viel über Tiere.“
+die Kunst|ხელოვნება|🎨|„Er interessiert sich für Kunst.“
+die Information|ინფორმაცია|ℹ️|„Ich brauche mehr Informationen.“
+die Idee|იდეა|💡|„Das ist eine gute Idee!“
+das Thema|თემა|🗂️|„Das Thema ist interessant.“
+die Meinung|აზრი, მოსაზრება|💭|„Was ist deine Meinung?“
+das Problem|პრობლემა|⚠️|„Wir haben ein kleines Problem.“
+studieren|სწავლა (უნივერსიტეტში)|🎓|„Er studiert Informatik.“
+unterrichten|სწავლება (მოქმედება)|👨‍🏫|„Sie unterrichtet Deutsch.“
+üben|ვარჯიში, გავარჯიშება|🎹|„Ich übe jeden Tag Deutsch.“
+rechnen|ანგარიში, გამოთვლა|🧮|„Das Kind kann schon gut rechnen.“
+buchstabieren|ასოებად თქმა|🔡|„Können Sie das bitte buchstabieren?“
+korrigieren|შესწორება|✔️|„Die Lehrerin korrigiert den Text.“
+ankreuzen|ჯვრით მონიშვნა|☒|„Kreuzen Sie die richtige Antwort an.“
+bedeuten|ნიშნავს (მნიშვნელობის ქონა)|🔎|„Was bedeutet dieses Wort?“`},
+{id:'a2fre',lv:'A2',name:'თავისუფალი დრო და დღესასწაულები',words:`
+die Freizeit|თავისუფალი დრო|🛹|„Was machst du in deiner Freizeit?“
+das Konzert|კონცერტი|🎻|„Das Konzert war super.“
+das Instrument|ინსტრუმენტი|🎷|„Spielst du ein Instrument?“
+das Klavier|პიანინო|🎹|„Sie spielt seit fünf Jahren Klavier.“
+die Band|მუსიკალური ჯგუფი|🥁|„Die Band spielt heute im Park.“
+die Disco|დისკოთეკა|🪩|„Am Samstag gehen wir in die Disco.“
+das Fest|დღესასწაული, ზეიმი|🎊|„Das Fest dauert drei Tage.“
+die Feier|ზეიმი (ოჯახური)|🎉|„Die Feier ist bei uns zu Hause.“
+der Feiertag|უქმე დღე|🗓️|„Morgen ist Feiertag, alles ist zu.“
+Silvester|ახალი წლის ღამე, 31 დეკემბერი|🎆|„Was machst du an Silvester?“
+das Neujahr|ახალი წელი, 1 იანვარი|🥂|„Frohes Neues Jahr!“
+die Einladung|მოწვევა|💌|„Danke für die Einladung!“
+das Picknick|პიკნიკი|🧺|„Wir machen ein Picknick im Park.“
+das Tennis|ჩოგბურთი|🎾|„Spielst du Tennis?“
+der Basketball|კალათბურთი|🏀|„Er spielt gern Basketball.“
+das Tor|გოლი; ჭიშკარი|🥅|„Tor! Es steht 1:0!“
+der Spieler|მოთამაშე|⛹️|„Der Spieler ist verletzt.“
+das Stadion|სტადიონი|🏟️|„Das Stadion ist voll.“
+der Ski|თხილამური|🎿|„Im Winter fahren wir Ski.“
+der Fotoapparat|ფოტოაპარატი|📷|„Mein Fotoapparat ist alt, aber gut.“
+der Comic|კომიქსი|💥|„Mein Sohn liest gern Comics.“
+der Krimi|დეტექტივი|🕵️|„Am Sonntag sehe ich einen Krimi.“
+die Serie|სერიალი|📺|„Kennst du diese Serie?“
+das Programm|პროგრამა|📋|„Was gibt es heute im Programm?“
+feiern|ზეიმი (მოქმედება)|🥳|„Wir feiern Geburtstag.“
+malen|ხატვა (ფერებით)|🖌️|„Das Kind malt ein Haus.“
+zeichnen|ხატვა (ფანქრით)|✏️|„Er zeichnet sehr gut.“
+fotografieren|სურათის გადაღება|📸|„Sie fotografiert gern Blumen.“
+wandern|ლაშქრობა|🥾|„Im Sommer wandern wir in den Bergen.“
+joggen|ჯოგინგი|🏃‍♀️|„Ich jogge jeden Morgen.“
+reiten|ჯირითი|🏇|„Meine Tochter kann reiten.“
+angeln|თევზაობა|🎣|„Opa angelt am See.“
+grüßen|მისალმება, მოკითხვა|👋|„Grüß deine Eltern von mir!“
+wünschen|სურვება|🌠|„Ich wünsche dir alles Gute.“
+sich ausruhen|დასვენება|🛌|„Ich muss mich ein bisschen ausruhen.“
+Herzlichen Glückwunsch!|გულითადად გილოცავ!|🎂|„Herzlichen Glückwunsch zum Geburtstag!“
+Viel Spaß!|კარგად გაერთე!|🎢|„Viel Spaß auf der Party!“
+Prost!|გაგიმარჯოს! (სმისას)|🍻|„Prost! Auf deine Gesundheit!“`},
+{id:'a2nat',lv:'A2',name:'ბუნება და ცხოველები',words:`
+die Natur|ბუნება|🏞️|„Wir sind gern in der Natur.“
+die Erde|დედამიწა; მიწა|🌍|„Die Erde ist rund.“
+der Mond|მთვარე|🌕|„Der Mond scheint hell.“
+der Stern|ვარსკვლავი|⭐|„Heute sieht man viele Sterne.“
+die Luft|ჰაერი|🌬️|„Die Luft hier ist sehr gut.“
+das Feuer|ცეცხლი|🔥|„Hast du Feuer?“
+die Wolke|ღრუბელი|☁️|„Am Himmel sind viele Wolken.“
+der Nebel|ნისლი|🌫️|„Bei Nebel fahre ich langsam.“
+der Sturm|ქარიშხალი|🌪️|„In der Nacht gab es einen Sturm.“
+der Grad|გრადუსი|🌡️|„Heute sind es 25 Grad.“
+der Wetterbericht|ამინდის პროგნოზი|📺|„Der Wetterbericht sagt Regen.“
+das Gras|ბალახი|🌱|„Wir sitzen im Gras.“
+die Wiese|მდელო|🌾|„Die Kühe stehen auf der Wiese.“
+das Feld|მინდორი, ყანა|🌾|„Der Bauer arbeitet auf dem Feld.“
+das Blatt|ფოთოლი; ფურცელი|🍃|„Im Herbst fallen die Blätter.“
+die Rose|ვარდი|🌹|„Er schenkt ihr eine Rose.“
+der Stein|ქვა|🪨|„Der Stein ist schwer.“
+der Sand|ქვიშა|🏖️|„Die Kinder spielen im Sand.“
+das Holz|ხე (მასალა)|🪵|„Der Tisch ist aus Holz.“
+das Gold|ოქრო|🥇|„ein Ring aus Gold“
+das Metall|ლითონი|⚙️|„Die Tür ist aus Metall.“
+das Plastik|პლასტმასი|♻️|„Wir brauchen weniger Plastik.“
+der Norden|ჩრდილოეთი|⬆️|„Hamburg liegt im Norden.“
+der Süden|სამხრეთი|⬇️|„München liegt im Süden.“
+der Osten|აღმოსავლეთი|➡️|„Die Sonne kommt im Osten.“
+der Westen|დასავლეთი|⬅️|„Köln liegt im Westen.“
+das Huhn|ქათამი (ფრინველი)|🐔|„Das Huhn legt Eier.“
+die Ente|იხვი|🦆|„Auf dem See schwimmen Enten.“
+der Hase|კურდღელი|🐇|„Der Hase läuft schnell.“
+der Affe|მაიმუნი|🐒|„Der Affe isst eine Banane.“
+der Elefant|სპილო|🐘|„Der Elefant ist sehr groß.“
+der Löwe|ლომი|🦁|„Der Löwe schläft den ganzen Tag.“
+der Tiger|ვეფხვი|🐅|„Tiger können gut schwimmen.“
+der Wolf|მგელი|🐺|„In Deutschland gibt es wieder Wölfe.“
+der Fuchs|მელა|🦊|„Der Fuchs ist schlau.“
+das Insekt|მწერი|🐜|„Die Biene ist ein Insekt.“
+sonnig|მზიანი|🌞|„Morgen wird es sonnig.“
+bewölkt|მოღრუბლული|🌥️|„Heute ist es bewölkt.“
+windig|ქარიანი|🍃|„Am Meer ist es oft windig.“
+nass|სველი|💦|„Meine Schuhe sind nass.“
+kühl|გრილი|🧊|„Am Abend wird es kühl.“
+schneien|თოვა|🌨️|„Es schneit seit gestern.“
+scheinen|ნათება (მზის)|☀️|„Die Sonne scheint.“
+wachsen|ზრდა|🌱|„Die Blumen wachsen schnell.“`},
+{id:'a2med',lv:'A2',name:'ტელეფონი, ინტერნეტი, კომუნიკაცია',words:`
+der Anruf|ზარი (სატელეფონო)|📞|„Ich warte auf einen Anruf.“
+die Telefonnummer|ტელეფონის ნომერი|📱|„Wie ist deine Telefonnummer?“
+der Anrufbeantworter|ავტომოპასუხე|📼|„Sprechen Sie bitte auf den Anrufbeantworter.“
+die SMS|მოკლე შეტყობინება|💬|„Ich schreibe dir eine SMS.“
+das Gespräch|საუბარი|🗨️|„Das war ein gutes Gespräch.“
+der Laptop|ლეპტოპი|💻|„Ich arbeite mit dem Laptop.“
+die Tastatur|კლავიატურა|⌨️|„Die Tastatur ist deutsch.“
+die Webseite|ვებგვერდი|🌐|„Die Adresse steht auf der Webseite.“
+das Video|ვიდეო|🎥|„Hast du das Video gesehen?“
+die App|აპი|📲|„Mit dieser App lerne ich Deutsch.“
+der Akku|აკუმულატორი|🔋|„Mein Akku ist leer.“
+die Batterie|ელემენტი, ბატარეა|🔋|„Die Uhr braucht eine neue Batterie.“
+der Artikel|სტატია; არტიკლი|📰|„Ich lese einen Artikel über Sport.“
+die Anzeige|განცხადება|📢|„Ich habe die Wohnung über eine Anzeige gefunden.“
+erzählen|მოყოლა|📖|„Erzähl mir von deiner Reise!“
+rufen|დაძახება|📣|„Mama ruft die Kinder.“
+reden|ლაპარაკი (ვრცლად)|🗣️|„Wir müssen reden.“
+zurückrufen|უკან დარეკვა|📞|„Ich rufe Sie später zurück.“
+surfen|ინტერნეტში ძრომიალი; სერფინგი|🏄|„Er surft den ganzen Abend im Internet.“
+klicken|დაწკაპუნება|🖱️|„Klicken Sie hier.“
+drucken|დაბეჭდვა|🖨️|„Kannst du das für mich drucken?“
+kopieren|კოპირება|📑|„Ich kopiere den Text.“
+informieren|ინფორმირება|ℹ️|„Bitte informieren Sie mich.“
+anmachen|ჩართვა (სასაუბრო)|💡|„Mach bitte das Licht an!“
+ausschalten|გამორთვა|📴|„Schalten Sie bitte Ihr Handy aus.“`},
+{id:'a2zei',lv:'A2',name:'როდის? რამდენად ხშირად?',words:`
+die Sekunde|წამი|⏱️|„Warte eine Sekunde!“
+der Moment|მომენტი, წამი|✋|„Einen Moment, bitte!“
+das Datum|თარიღი|📅|„Welches Datum ist heute?“
+der Kalender|კალენდარი|🗓️|„Der Termin steht im Kalender.“
+der Vormittag|შუადღემდე დრო|🌤️|„Am Vormittag habe ich Unterricht.“
+die Mitternacht|შუაღამე|🕛|„Um Mitternacht gibt es Feuerwerk.“
+der Anfang|დასაწყისი|🏁|„Am Anfang war es schwer.“
+das Ende|დასასრული, ბოლო|🔚|„am Ende der Straße“
+die Vergangenheit|წარსული|🕰️|„Das ist Vergangenheit.“
+das Mal|ჯერ (ერთხელ, ორჯერ)|🔁|„Bis zum nächsten Mal!“
+gerade|ახლახან; ამ წუთას|⏲️|„Ich koche gerade.“
+gleich|ახლავე; ერთნაირი|⚡|„Ich komme gleich.“
+sofort|მაშინვე, დაუყოვნებლივ|🚨|„Kommen Sie bitte sofort!“
+bald|მალე|🔜|„Ich komme bald wieder.“
+vorher|მანამდე|⏮️|„Vorher muss ich noch telefonieren.“
+nachher|მერე, ცოტა ხანში|⏭️|„Wir sehen uns nachher.“
+dann|შემდეგ, მერე|➡️|„Ich esse, dann gehe ich.“
+danach|ამის შემდეგ|↪️|„Danach trinken wir Kaffee.“
+zuerst|თავდაპირველად|1️⃣|„Zuerst mache ich die Hausaufgaben.“
+zuletzt|ბოლოს|🔚|„Wann hast du ihn zuletzt gesehen?“
+endlich|როგორც იქნა|😮‍💨|„Endlich ist Wochenende!“
+plötzlich|უცებ|💥|„Plötzlich war das Licht aus.“
+einmal|ერთხელ|☝️|„Ich war einmal in Paris.“
+zweimal|ორჯერ|✌️|„Ich dusche zweimal am Tag.“
+wieder|ისევ|🔄|„Ich bin wieder da!“
+meistens|უმეტესად|📊|„Meistens fahre ich mit dem Bus.“
+selten|იშვიათად|🦄|„Ich esse selten Fleisch.“
+täglich|ყოველდღიურად|📆|„Das Museum ist täglich geöffnet.“
+damals|მაშინ (წარსულში)|📼|„Damals hatten wir kein Handy.“
+früher|ადრე (წარსულში)|🎞️|„Früher habe ich in Batumi gewohnt.“
+seit|-დან (დროის), მას შემდეგ|⏳|„Ich lerne seit einem Jahr Deutsch.“
+bis|-მდე|🏁|„Ich arbeite bis fünf Uhr.“
+übermorgen|ზეგ|📆|„Übermorgen fahren wir nach Wien.“
+vorgestern|გუშინწინ|📅|„Vorgestern war Montag.“
+morgens|დილაობით|🌅|„Morgens trinke ich Kaffee.“
+abends|საღამოობით|🌆|„Abends lese ich gern.“
+nachts|ღამღამობით|🌃|„Nachts ist es hier ruhig.“
+dauern|გაგრძელება (დროში)|⌛|„Wie lange dauert der Film?“`},
+{id:'a2adj',lv:'A2',name:'როგორია? მეტი ზედსართავი',words:`
+besser|უკეთესი|📈|„Heute geht es mir besser.“
+beste|საუკეთესო|🏆|„Du bist mein bester Freund.“
+super|სუპერ, შესანიშნავი|🦸|„Das ist eine super Idee!“
+toll|მშვენიერი|🤩|„Das Konzert war toll!“
+wunderbar|საოცარი, მშვენიერი|🌈|„Das Wetter ist wunderbar.“
+perfekt|იდეალური|👌|„Die Wohnung ist perfekt für uns.“
+schlimm|ცუდი, საშინელი|😣|„Das ist nicht so schlimm.“
+schrecklich|საშინელი|😱|„Das Wetter ist schrecklich.“
+fantastisch|ფანტასტიკური|🎇|„Das Essen war fantastisch.“
+breit|ფართო|↔️|„Der Fluss ist sehr breit.“
+tief|ღრმა|🤿|„Wie tief ist der See?“
+niedrig|დაბალი|📉|„Die Preise sind niedrig.“
+weich|რბილი|🧸|„Das Bett ist zu weich.“
+hart|მაგარი, მყარი|🪨|„Das Brot ist hart.“
+leise|ჩუმი, ჩუმად|🔇|„Sprecht bitte leise!“
+still|უხმო, ჩუმი|🤫|„Im Wald ist es ganz still.“
+möglich|შესაძლებელი|✅|„Ist das möglich?“
+unmöglich|შეუძლებელი|⛔|„Das ist unmöglich!“
+verschieden|განსხვავებული, სხვადასხვა|🧦|„Wir haben verschiedene Farben.“
+anders|სხვანაირად|🔀|„Heute ist alles anders.“
+ähnlich|მსგავსი|👯|„Die Schwestern sind sich ähnlich.“
+normal|ჩვეულებრივი, ნორმალური|🙂|„Das ist ganz normal.“
+besonders|განსაკუთრებით|🌟|„Das Eis ist besonders gut.“
+berühmt|ცნობილი, სახელგანთქმული|🌟|„Mozart ist sehr berühmt.“
+fremd|უცხო|🛸|„Ich bin fremd in dieser Stadt.“
+international|საერთაშორისო|🌐|„eine internationale Firma“
+privat|პირადი|🔐|„Das ist meine private Nummer.“
+öffentlich|საჯარო|🏛️|„Ich fahre mit öffentlichen Verkehrsmitteln.“
+sicher|უსაფრთხო; დარწმუნებული|🔒|„Bist du sicher?“
+klar|ნათელი, გასაგები|💎|„Klar, ich komme!“
+genau|ზუსტი; ზუსტად|🎯|„Genau, das ist richtig!“
+praktisch|პრაქტიკული|🧰|„Die Tasche ist sehr praktisch.“
+wunderschön|ულამაზესი|🌅|„Das Kleid ist wunderschön!“
+kompliziert|რთული, ჩახლართული|🧶|„Das ist mir zu kompliziert.“
+schwierig|რთული|🧗|„Die Prüfung war schwierig.“
+reich|მდიდარი|🤑|„Er ist sehr reich.“
+arm|ღარიბი|🪹|„Früher war die Familie arm.“
+tot|მკვდარი|💀|„Der Fisch ist tot.“
+wach|ფხიზლად მყოფი|👀|„Bist du schon wach?“
+eckig|კუთხოვანი|🔲|„Der Tisch ist eckig.“
+nächste|შემდეგი; უახლოესი|⏭️|„Nächste Woche habe ich Urlaub.“
+letzte|ბოლო; გასული|⏮️|„Letzte Woche war ich krank.“
+ganz|მთელი; სავსებით|⭕|„Ich habe den ganzen Tag gearbeitet.“
+einzeln|ცალ-ცალკე|1️⃣|„Zahlen Sie zusammen oder einzeln?“`},
+{id:'a2vb1',lv:'A2',name:'საჭირო ზმნები, 1',words:`
+stellen|დადგმა|🏺|„Stell die Flasche auf den Tisch!“
+legen|დადება|📘|„Leg das Buch auf den Tisch!“
+setzen|დასმა|🧸|„Sie setzt das Kind auf den Stuhl.“
+hängen|დაკიდება; კიდია|🖼️|„Das Bild hängt an der Wand.“
+stecken|ჩადება, შერჭობა|🔑|„Der Schlüssel steckt in der Tür.“
+holen|წასვლა და მოტანა|🏃|„Ich hole Brot vom Bäcker.“
+werden|გახდომა|🦋|„Er wird im Mai dreißig.“
+lassen|ნების დართვა; დატოვება|🕊️|„Lass mich in Ruhe!“
+fallen|დაცემა, ჩამოვარდნა|🍂|„Das Glas ist auf den Boden gefallen.“
+ziehen|გამოწევა, მოქაჩვა|🪢|კარზე წერია: „Ziehen“ მოქაჩე, „Drücken“ მიაწექი.
+drücken|დაჭერა, მიწოლა|👇|„Drücken Sie auf den Knopf.“
+werfen|სროლა|🤾|„Er wirft den Ball.“
+fangen|დაჭერა (ბურთის, თევზის)|🥎|„Der Hund fängt den Ball.“
+springen|ხტომა|🤸|„Das Kind springt ins Wasser.“
+rennen|გაქცევა, სირბილი|🏃|„Er rennt zum Bus.“
+bauen|აშენება|🏗️|„Sie bauen ein Haus.“
+brechen|გატეხა|💔|„Ich habe mir den Arm gebrochen.“
+brennen|წვა|🔥|„Das Haus brennt!“
+zumachen|დახურვა (სასაუბრო)|🚪|„Mach bitte die Tür zu!“
+aufmachen|გაღება (სასაუბრო)|📂|„Machst du bitte das Fenster auf?“
+mitnehmen|თან წაღება|🎒|„Nimm einen Regenschirm mit!“
+mitkommen|თან წამოსვლა|🙋|„Kommst du mit ins Kino?“
+zurückkommen|დაბრუნება|🔙|„Wann kommst du zurück?“
+weggehen|წასვლა (სახლიდან)|👋|„Sie ist schon weggegangen.“
+vorbeikommen|შემოვლა, გამოვლა|🏠|„Komm doch heute Abend vorbei!“
+weiterfahren|გზის გაგრძელება|🚗|„Nach der Pause fahren wir weiter.“
+dabeihaben|თან ქონა|🎒|„Ich habe kein Geld dabei.“
+wecken|გაღვიძება (სხვისი)|⏰|„Weck mich bitte um sieben!“
+kämmen|დავარცხნა|💇‍♀️|„Sie kämmt ihre Haare.“
+spülen|ჭურჭლის რეცხვა|🧽|„Ich koche und du spülst.“
+wischen|გაწმენდა (ნაჭრით)|🧹|„Ich wische den Boden.“
+staubsaugen|მტვერსასრუტით დალაგება|🧹|„Ich muss heute noch staubsaugen.“
+wechseln|გამოცვლა; ხურდავება|💱|„Können Sie fünfzig Euro wechseln?“`},
+{id:'a2vb2',lv:'A2',name:'საჭირო ზმნები, 2',words:`
+denken|ფიქრი|💭|„Ich denke oft an dich.“
+meinen|აზრის ქონა, გულისხმობა|🗯️|„Was meinst du?“
+gefallen|მოწონება (რაღაც მომწონს)|😍|„Die Stadt gefällt mir sehr.“
+gehören|კუთვნება|🏷️|„Wem gehört die Tasche?“
+fehlen|აკლია, დაკლება|🕳️|„Hier fehlt ein Wort.“
+stimmen|სწორია, სიმართლეს შეესაბამება|✔️|„Das stimmt nicht!“
+funktionieren|მუშაობა (ხელსაწყოს)|⚙️|„Das Handy funktioniert nicht.“
+passieren|მოხდომა|❗|„Was ist passiert?“
+versuchen|მცდელობა|🎯|„Ich versuche es noch einmal.“
+danken|მადლობის გადახდა|🙏|„Ich danke dir für deine Hilfe.“
+leihen|თხოვება, სესხება|📚|„Kannst du mir zehn Euro leihen?“
+wählen|არჩევა; ნომრის აკრეფა|🗳️|„Sie können zwischen Fleisch und Fisch wählen.“
+aussuchen|შერჩევა|🛍️|„Such dir ein Eis aus!“
+ändern|შეცვლა|🔧|„Ich möchte den Termin ändern.“
+prüfen|შემოწმება|🔍|„Prüfen Sie bitte Ihre Adresse.“
+kontrollieren|კონტროლი|👮|„Der Schaffner kontrolliert die Tickets.“
+enden|დამთავრება|🔚|„Der Kurs endet im Juni.“
+folgen|გაყოლა, მიყოლა|👣|„Bitte folgen Sie mir!“
+hassen|სიძულვილი|💢|„Ich hasse Montage.“
+interessieren|დაინტერესება (რამე მაინტერესებს)|🧐|„Das interessiert mich nicht.“
+stören|ხელის შეშლა|🙉|„Störe ich?“
+riechen|სუნის ქონა; ყნოსვა|👃|„Hier riecht es gut.“
+sterben|სიკვდილი (მოქმედება)|🪦|„Er ist mit 90 Jahren gestorben.“
+kämpfen|ბრძოლა|🥊|„Sie kämpfen um den ersten Platz.“
+sich freuen|გახარება|😄|„Ich freue mich auf das Wochenende.“
+sich ärgern|გაბრაზება|😤|„Er ärgert sich über den Bus.“
+sich fühlen|თავის გრძნობა|🌡️|„Ich fühle mich nicht gut.“
+sich interessieren|დაინტერესებული ყოფნა|🔭|„Ich interessiere mich für Musik.“
+Spaß machen|სიამოვნების მონიჭება|🎡|„Deutsch lernen macht Spaß!“
+Sport treiben|სპორტით დაკავება|🤸|„Treiben Sie Sport?“
+Rad fahren|ველოსიპედით სიარული|🚴|„Am Sonntag fahren wir Rad.“
+Bescheid sagen|შეტყობინება, გაფრთხილება|📣|„Sag mir bitte Bescheid!“
+Glück haben|იღბლიანობა|🍀|„Da hast du Glück gehabt!“
+recht haben|მართალი ყოფნა|⚖️|„Du hast recht.“`},
+{id:'a2wrt',lv:'A2',name:'კავშირები და წინდებულები',words:`
+weil|რადგან|🔗|„Ich bleibe zu Hause, weil ich krank bin.“
+dass|რომ|🧷|„Ich glaube, dass er kommt.“
+wenn|როცა; თუ|🔀|„Wenn es regnet, bleibe ich zu Hause.“
+als|როცა (წარსულში); ვიდრე|📼|„Als ich klein war, …“; „größer als du“
+ob|თუ არა|❔|„Ich weiß nicht, ob er kommt.“
+deshalb|ამიტომ|👉|„Ich bin müde, deshalb gehe ich ins Bett.“
+trotzdem|მაინც, მიუხედავად ამისა|💪|„Es regnet. Trotzdem gehen wir spazieren.“
+sondern|არამედ|↪️|„Er kommt nicht heute, sondern morgen.“
+sonst|თორემ; სხვა დროს|⚠️|„Beeil dich, sonst kommen wir zu spät!“
+also|მაშასადამე, ესე იგი|🧮|„Also, was machen wir jetzt?“
+so|ასე|👇|„So macht man das.“
+zu|ზედმეტად; -თან|🧭|„Das ist zu teuer.“ „Ich gehe zu Anna.“
+bei|-თან (ყოფნა)|🏠|„Ich wohne bei meinen Eltern.“
+von|-გან, -დან|📤|„Der Brief ist von meiner Mutter.“
+an|-ზე (გვერდიდან), -თან|🧲|„Das Bild hängt an der Wand.“
+über|ზემოდან; შესახებ|🌉|„Die Lampe hängt über dem Tisch.“
+vor|წინ; -ის წინ (დრო)|⏪|„vor dem Haus“; „vor zwei Tagen“
+hinter|უკან (რაღაცის)|🌳|„Der Garten ist hinter dem Haus.“
+zwischen|შორის|🥪|„Die Post ist zwischen der Bank und dem Café.“
+gegen|წინააღმდეგ; დაახლოებით (დრო)|🥊|„Tabletten gegen Kopfschmerzen“
+durch|გავლით|🚇|„Wir gehen durch den Park.“
+um|გარშემო; -ზე (საათი)|🔄|„Der Film beginnt um acht.“
+ab|-დან (დაწყებული)|▶️|„Ab Montag habe ich Urlaub.“
+jeder|ყოველი|📆|„Jeder Schüler hat ein Buch.“
+alle|ყველა|👨‍👩‍👧‍👦|„Alle sind da.“
+jemand|ვიღაც|👤|„Ist da jemand?“
+niemand|არავინ|🚷|„Niemand ist zu Hause.“
+etwas|რაღაც|🎁|„Möchtest du etwas trinken?“
+man|ზოგადად ადამიანი|👥|„Hier darf man nicht rauchen.“
+selbst|თვითონ|🪞|„Ich habe den Kuchen selbst gemacht.“
+beide|ორივე|✌️|„Beide Kinder schlafen.“
+andere|სხვა|🔄|„Haben Sie eine andere Farbe?“
+einige|რამდენიმე, ზოგიერთი|🔢|„Einige Leute warten schon.“
+welcher|რომელი|❓|„Welcher Bus fährt zum Bahnhof?“
+dieser|ეს|👉|„Dieser Pullover ist schön.“
+mehr|მეტი|📈|„Ich möchte mehr Reis.“
+weniger|ნაკლები|📉|„Heute habe ich weniger Arbeit.“
+genug|საკმარისი|✋|„Danke, das ist genug.“
+fast|თითქმის|🤏|ფრთხილად: სწრაფს არ ნიშნავს! „Ich bin fast fertig.“
+ziemlich|საკმაოდ|📏|„Das ist ziemlich teuer.“
+natürlich|რა თქმა უნდა|👍|„Natürlich helfe ich dir!“
+leider|სამწუხაროდ|😞|„Ich kann leider nicht kommen.“
+hoffentlich|იმედია|🤞|„Hoffentlich regnet es nicht.“
+wahrscheinlich|სავარაუდოდ|🎲|„Er kommt wahrscheinlich später.“
+wirklich|ნამდვილად, მართლა|💯|„Ist das wirklich wahr?“
+eigentlich|სინამდვილეში, საერთოდ|🤔|„Eigentlich habe ich keine Zeit.“
+sogar|კიდეც, თვით|😮|„Er spricht sogar Chinesisch.“
+lieber|უფრო სიამოვნებით|💚|„Ich trinke lieber Tee.“
+am liebsten|ყველაზე დიდი სიამოვნებით|❤️|„Am liebsten esse ich Pizza.“
+ein bisschen|ცოტათი|🤏|„Ich spreche ein bisschen Deutsch.“
+zum Beispiel|მაგალითად|💡|„Ich mag Obst, zum Beispiel Äpfel.“`},
 {id:'job',name:'კარიერა და სამსახური',words:`
 die Bewerbung|განაცხადი სამსახურზე|📨|„Vielen Dank für Ihre Bewerbung.“ ზმნა: sich bewerben um + Akk.
 die Voraussetzung|წინაპირობა|🧩|„Gute Deutschkenntnisse sind Voraussetzung.“
@@ -433,7 +1710,7 @@ befestigen|დამაგრება|📌|„das Regal an der Wand befestigen�
 kleben|მიწებება|📎|„eine Briefmarke auf den Umschlag kleben“
 wegwerfen|გადაგდება|🚮|„Wirf das nicht weg!“
 aufbewahren|შენახვა (ნივთის)|🏺|„kühl und trocken aufbewahren“`},
-{id:'all',name:'ყოველდღიური ზმნები',words:`
+{id:'azv',name:'ყოველდღიური ზმნები',words:`
 sich beeilen|აჩქარება, ეჩქარება|🏃|„Beeil dich, der Bus kommt!“
 verschlafen|ჩაძინება, გვიან გაღვიძება|⏰|„Tut mir leid, ich habe verschlafen.“
 einschlafen|დაძინება|😴|„Ich kann nicht einschlafen.“
@@ -2423,8 +3700,8 @@ const artMiss=(v,w)=>ART.test(w.de)&&norm(v.trim().replace(/^(der|die|das)\s+/i,
 /* Saved form: S.w (one object per word) is packed into p:{word:[b (+10 in the B1 category),due,s,c, FSRS fields…]}. unpack() also reads the older unpacked form. */
 const ST=['new','learning','review','learning'];
 const pack=()=>{const p={};for(const [k,x] of Object.entries(S.w)){const f=x.f,a=[x.b+(x.k?10:0),x.due,x.s,x.c];if(f)a.push(+(+f.stability).toFixed(4),+(+f.difficulty).toFixed(4),f.state,Date.parse(f.dueAt),f.lastReviewAt?Date.parse(f.lastReviewAt):0,f.reps,f.lapses,f.scheduledDays,f.learningStep,f.lastGrade||0);p[k]=a}return JSON.stringify(Object.assign({},S,{w:{},p}))};
-const unpack=t=>{const r=JSON.parse(t||'null');if(!r||!r.p)return r;r.w=r.w||{};for(const [k,a] of Object.entries(r.p)){const x={b:a[0]%10,due:a[1],s:a[2],c:a[3]};if(a[0]>=10)x.k=1;if(a.length>4)x.f={stability:a[4],difficulty:a[5],state:a[6],scheduleStatus:ST[a[6]],dueAt:new Date(a[7]).toISOString(),lastReviewAt:a[8]?new Date(a[8]).toISOString():null,cardId:k,reps:a[9],lapses:a[10],scheduledDays:a[11],learningStep:a[12],lastGrade:a[13]};r.w[k]=x}delete r.p;return r};
-let S={v:1,w:{},xp:0,streak:{last:'',n:0},best:{},topic:'all',custom:[],h:{},slow:false,auto:true,updated:0,set:{nw:5,n:10,speed:60,audio:true,preview:true,build:true,type:true}};
+const unpack=t=>{const r=JSON.parse(t||'null');if(r&&!r.lev)r.lev='BC'; /* progress from before the levels existed */if(!r||!r.p)return r;r.w=r.w||{};for(const [k,a] of Object.entries(r.p)){const x={b:a[0]%10,due:a[1],s:a[2],c:a[3]};if(a[0]>=10)x.k=1;if(a.length>4)x.f={stability:a[4],difficulty:a[5],state:a[6],scheduleStatus:ST[a[6]],dueAt:new Date(a[7]).toISOString(),lastReviewAt:a[8]?new Date(a[8]).toISOString():null,cardId:k,reps:a[9],lapses:a[10],scheduledDays:a[11],learningStep:a[12],lastGrade:a[13]};r.w[k]=x}delete r.p;return r};
+let S={v:1,w:{},xp:0,streak:{last:'',n:0},best:{},topic:'all',lev:'A1',custom:[],h:{},slow:false,auto:true,updated:0,set:{nw:5,n:10,speed:60,audio:true,preview:true,build:true,type:true}};
 let ALL=[];
 /* Hearted words: S.h={word:1}. A topic with at least one heart is studied through its hearted words only;
    skipped() words stay out of every game and lesson. The B1 category ignores hearts.
@@ -2436,13 +3713,20 @@ const skipped=w=>favT.has(w.t)&&!isFav(w);
 const focused=()=>S.topic==='b2'||favT.has(S.topic);
 const buildAll=()=>{
  ALL=[];
- for(const t of TOPICS)for(const ln of t.words.trim().split('\n')){const [de,ka,pic,tip]=ln.split('|');ALL.push({de,ka,pic,tip:tip||'',t:t.id})}
+ for(const t of TOPICS)for(const ln of t.words.trim().split('\n')){const [de,ka,pic,tip]=ln.split('|');ALL.push({de,ka,pic,tip:tip||'',t:t.id,l:t.lv||'BC'})}
  for(const [de,ka] of S.custom)ALL.push({de,ka,pic:'⭐',tip:'',t:'mine'});
  favScan();
  /* once: words hearted before the B2 category existed leave B1 too */
  if(!S.m2){for(const de in S.h)if(S.w[de]?.k)unB1(S.w[de]);S.m2=1}
 };
 const unB1=x=>{delete x.k;x.due=Date.now();if(x.f)x.f.dueAt=new Date(x.due).toISOString()};
+/* Language levels: S.lev is A1, A2, BC (B2–C1) or all. The learner's own words and the personal B1/B2 lists span every level. */
+const LEVELS=[['A1','A1','ძალიან მარტივი'],['A2','A2','მარტივი'],['BC','B2–C1','რთული'],['all','ყველა','ყველა დონე ერთად']];
+const levName=l=>LEVELS.find(x=>x[0]===l)?.[1]||'';
+const ofLev=w=>S.lev==='all'||w.t==='mine'||w.l===S.lev;
+const inLev=w=>S.topic==='b1'||S.topic==='b2'||ofLev(w);
+const levTopics=()=>TOPICS.filter(t=>S.lev==='all'||(t.lv||'BC')===S.lev);
+const tName=t=>(S.lev==='all'&&t.words?levName(t.lv||'BC')+' · ':'')+t.name;
 const st=w=>S.w[w.de]||{b:0,due:0,s:0,c:0};
 /* A word marked "I knew it" on a flashcard gets s.k=1: it joins the B1 category (words the learner already knows),
    rests for at least two weeks and stays out of every game until then. A wrong or unsure answer takes it out of B1.
@@ -2451,8 +3735,8 @@ const REST=14*864e5;
 const isB1=w=>!!st(w).k;
 const isB2=w=>isFav(w)&&!isB1(w);
 const resting=w=>isB1(w)&&st(w).due>Date.now();
-const inT=w=>S.topic==='all'||(S.topic==='b1'?isB1(w):S.topic==='b2'?isB2(w):w.t===S.topic);
-const active=()=>ALL.filter(w=>!resting(w)&&!skipped(w));
+const inT=w=>S.topic==='all'?ofLev(w):(S.topic==='b1'?isB1(w):S.topic==='b2'?isB2(w):w.t===S.topic);
+const active=()=>ALL.filter(w=>inLev(w)&&!resting(w)&&!skipped(w));
 const inTopic=()=>(S.topic==='b1'?ALL:active()).filter(inT);
 /* words to practise: the chosen topic, or every topic when it has fewer than min left */
 const pool=(min=1)=>{const p=inTopic();return p.length>=(S.topic==='b1'||focused()?1:min)?p:active()};
@@ -2460,7 +3744,7 @@ const weight=w=>{const s=st(w),now=Date.now();return 1+(5-s.b)*1.5+(s.s&&s.due<=
 function pick(n,list=pool()){const out=[],src=list.slice();while(out.length<n&&src.length){let tot=src.reduce((a,w)=>a+weight(w),0),r=Math.random()*tot,i=0;for(;i<src.length-1;i++){r-=weight(src[i]);if(r<=0)break}out.push(src.splice(i,1)[0])}return out}
 const gloss=w=>w.ka.replace(/\(.*?\)/g,'').split(/[,;]/).map(x=>x.trim()).filter(Boolean);
 const synonym=(a,b)=>{const g=gloss(a);return gloss(b).some(x=>g.includes(x))};
-function others(w,n,field){const ok=x=>x[field]!==w[field]&&!synonym(x,w),p=pool();const same=shuf(p.filter(ok));const rest=same.length>=n+3?[]:shuf(ALL.filter(x=>ok(x)&&!p.includes(x))).sort((a,b)=>(focused()?(b.t===w.t)-(a.t===w.t):0)||resting(a)-resting(b));const seen=new Set([w[field]]),out=[];for(const x of same.concat(rest)){if(!seen.has(x[field])){seen.add(x[field]);out.push(x)}if(out.length===n)break}return out}
+function others(w,n,field){const ok=x=>x[field]!==w[field]&&!synonym(x,w),p=pool();const same=shuf(p.filter(ok));const rest=same.length>=n+3?[]:shuf(ALL.filter(x=>ok(x)&&!p.includes(x))).sort((a,b)=>(focused()?(b.t===w.t)-(a.t===w.t):0)||(b.l===w.l)-(a.l===w.l)||resting(a)-resting(b));const seen=new Set([w[field]]),out=[];for(const x of same.concat(rest)){if(!seen.has(x[field])){seen.add(x[field]);out.push(x)}if(out.length===n)break}return out}
 
 /* ---- persistence ---- */
 function saveLocal(){S.updated=Date.now();try{localStorage.setItem(KEY,pack())}catch(e){}}
@@ -2523,18 +3807,19 @@ const hasTip=w=>w.tip;
 /* ---- home ---- */
 let moreT=false;
 function renderHome(keepDict){
- const now=Date.now(),known=ALL.filter(w=>st(w).b>=3).length,due=ALL.filter(w=>{const s=st(w);return s.s&&s.due<=now&&!skipped(w)}).length;
+ const now=Date.now(),LW=ALL.filter(ofLev),known=LW.filter(w=>st(w).b>=3).length,due=LW.filter(w=>{const s=st(w);return s.s&&s.due<=now&&!skipped(w)}).length;
  const streak=S.streak.last===today()||(()=>{const y=new Date();y.setDate(y.getDate()-1);return S.streak.last===y.getFullYear()+'-'+String(y.getMonth()+1).padStart(2,'0')+'-'+String(y.getDate()).padStart(2,'0')})()?S.streak.n:0;
- $('#stats').innerHTML=[[S.xp,'ქულა (XP)'],[streak,'დღე ზედიზედ'],[known+' / '+ALL.length,'ნასწავლი სიტყვა'],[due,'გასამეორებელი']].map(([b,s])=>`<div class="stat"><b>${esc(b)}</b><span>${s}</span></div>`).join('');renderWeek(streak);
+ $('#stats').innerHTML=[[S.xp,'ქულა (XP)'],[streak,'დღე ზედიზედ'],[known+' / '+LW.length,'ნასწავლი სიტყვა'],[due,'გასამეორებელი']].map(([b,s])=>`<div class="stat"><b>${esc(b)}</b><span>${s}</span></div>`).join('');renderWeek(streak);
+ $('#levels').innerHTML=LEVELS.map(([id,n,d])=>`<button type="button" data-lev="${id}" aria-pressed="${S.lev===id}"><b>${n}</b><span>${d}</span><small>${ALL.filter(w=>w.t!=='mine'&&(id==='all'||w.l===id)).length} სიტყვა</small></button>`).join('');
  const b1n=ALL.filter(isB1).length,b2n=ALL.filter(isB2).length;
- const tps=[{id:'all',name:'ყველა თემა'},{id:'b1',name:'✓ B1 · უკვე ვიცი ('+b1n+')'},{id:'b2',name:'♥ B2 · უნდა ვისწავლო ('+b2n+')'},...TOPICS,...(S.custom.length?[{id:'mine',name:'ჩემი სიტყვები'}]:[])];
+ const tps=[{id:'all',name:'ყველა თემა'},{id:'b1',name:'✓ B1 · უკვე ვიცი ('+b1n+')'},{id:'b2',name:'♥ B2 · უნდა ვისწავლო ('+b2n+')'},...levTopics(),...(S.custom.length?[{id:'mine',name:'ჩემი სიტყვები'}]:[])];
  const vis=moreT?tps:tps.filter((t,i)=>i<9||t.id===S.topic);
- $('#topics').innerHTML=vis.map(t=>`<button class="chip ${t.id==='b1'||t.id==='b2'?t.id:''}" data-topic="${t.id}" aria-pressed="${S.topic===t.id}">${esc(t.name)}</button>`).join('')+`<button class="chip more" id="moreT" aria-expanded="${moreT}">${moreT?'ნაკლები თემა ▴':'ყველა თემის ჩვენება ('+(tps.length-3)+') ▾'}</button>`;
+ $('#topics').innerHTML=vis.map(t=>`<button class="chip ${t.id==='b1'||t.id==='b2'?t.id:''}" data-topic="${t.id}" aria-pressed="${S.topic===t.id}">${esc(tName(t))}</button>`).join('')+`<button class="chip more" id="moreT" aria-expanded="${moreT}">${moreT?'ნაკლები თემა ▴':'ყველა თემის ჩვენება ('+(tps.length-3)+') ▾'}</button>`;
  $('#gameGrid').innerHTML=GAMES.filter(g=>!g.hidden&&S.set[g.id]!==false&&!(g.id==='listen'&&!S.set.audio)).map(g=>{const b=S.best[g.id];return `<button class="game ${g.c}" data-game="${g.id}"><svg viewBox="0 0 64 64" aria-hidden="true">${ICONS[g.id]}</svg><b>${g.name}</b><span>${g.d}</span><em>${b==null?'ჯერ არ გითამაშია':'რეკორდი: '+b+(g.low?' წმ':'')}</em></button>`}).join('');
- const tl=[...TOPICS,...(S.custom.length?[{id:'mine',name:'ჩემი სიტყვები'}]:[])];
+ const tl=[...levTopics(),...(S.custom.length?[{id:'mine',name:'ჩემი სიტყვები'}]:[])];
  const begun=tl.filter(t=>ALL.some(w=>w.t===t.id&&st(w).s));
- $('#topicBars').innerHTML=!begun.length?'<p>ჯერ არცერთი თემა არ დაგიწყია. აირჩიე თემა და ისწავლე პირველი სიტყვები.</p>':begun.map(t=>{const ws=ALL.filter(w=>w.t===t.id),sc=ws.reduce((a,w)=>a+st(w).b,0),p=ws.length?Math.round(sc/(ws.length*5)*100):0;return `<div class="tb"><div><span>${esc(t.name)}</span><span>${p}%</span></div><div class="t"><i style="width:${p}%"></i></div></div>`}).join('');
- const cnt=[0,0,0,0,0,0];ALL.forEach(w=>cnt[st(w).b]++);const mx=Math.max(...cnt,1);
+ $('#topicBars').innerHTML=!begun.length?'<p>ჯერ არცერთი თემა არ დაგიწყია. აირჩიე თემა და ისწავლე პირველი სიტყვები.</p>':begun.map(t=>{const ws=ALL.filter(w=>w.t===t.id),sc=ws.reduce((a,w)=>a+st(w).b,0),p=ws.length?Math.round(sc/(ws.length*5)*100):0;return `<div class="tb"><div><span>${esc(tName(t))}</span><span>${p}%</span></div><div class="t"><i style="width:${p}%"></i></div></div>`}).join('');
+ const cnt=[0,0,0,0,0,0];LW.forEach(w=>cnt[st(w).b]++);const mx=Math.max(...cnt,1);
  $('#boxes').innerHTML=cnt.map(c=>`<div style="height:${Math.max(3,c/mx*100)}%"><span>${c}</span></div>`).join('');
  $('#mineNote').textContent=S.custom.length?'შენ დაამატე '+S.custom.length+' სიტყვა. ისინი თამაშებში „ჩემი სიტყვების“ თემით გამოჩნდება.':'დამატებული სიტყვები ყველა თამაშში გამოჩნდება.';
  keepDict?renderFavNote():renderDict();renderPath();renderSet();renderLearn();
@@ -2546,18 +3831,18 @@ let moreP=false;
 function renderPath(){
  /* narrow screens: pull the winding path in so every name keeps about 175px; c = centre of the 84px ring in % */
  const W=$('#pathList').clientWidth||innerWidth*.9,k=Math.max(.12,Math.min(1,(W-273)/(W*.66))),c=4200/W;
- const xs=[8,40,66,40].map(x=>x*k);const every=[...TOPICS,...(S.custom.length?[{id:'mine',name:'ჩემი სიტყვები'}]:[])];
+ const xs=[8,40,66,40].map(x=>x*k);const every=[...levTopics(),...(S.custom.length?[{id:'mine',name:'ჩემი სიტყვები'}]:[])];
  const from=Math.max(0,Math.min(every.findIndex(t=>topicPct(t)<80),every.length-10)),tl=moreP?every:every.slice(from,from+10);
  $('#pathM').textContent=moreP?'ნაკლების ჩვენება ▴':'მთელი გზის ჩვენება ('+every.length+' თემა) ▾';
  $('#pathList').innerHTML=tl.map((t,i)=>{const ws=ALL.filter(w=>w.t===t.id),p=ws.length?Math.round(ws.reduce((a,w)=>a+st(w).b,0)/(ws.length*5)*100):0,x=xs[i%4],nx=xs[(i+1)%4];
-  return `<div class="pr"><div class="n" style="padding-left:${x}%"><button class="node ${S.topic===t.id?'cur':''}" data-path="${t.id}"><span class="ring" style="--p:${p}"><span>${esc(ws[0]?.pic||'⭐')}</span>${p>=80?'<span class="ck">✓</span>':''}</span><span><b>${esc(t.name)}</b><small>${favT.has(t.id)?'♥ '+favT.get(t.id)+' / ':''}${ws.length} სიტყვა · ${p}%</small></span></button></div>${i<tl.length-1?`<svg class="conn" viewBox="0 0 100 46" preserveAspectRatio="none" aria-hidden="true"><path d="M${x+c} 0 C${x+c} 30 ${nx+c} 16 ${nx+c} 46"/></svg>`:''}</div>`}).join('');
+  return `<div class="pr"><div class="n" style="padding-left:${x}%"><button class="node ${S.topic===t.id?'cur':''}" data-path="${t.id}"><span class="ring" style="--p:${p}"><span>${esc(ws[0]?.pic||'⭐')}</span>${p>=80?'<span class="ck">✓</span>':''}</span><span><b>${esc(tName(t))}</b><small>${favT.has(t.id)?'♥ '+favT.get(t.id)+' / ':''}${ws.length} სიტყვა · ${p}%</small></span></button></div>${i<tl.length-1?`<svg class="conn" viewBox="0 0 100 46" preserveAspectRatio="none" aria-hidden="true"><path d="M${x+c} 0 C${x+c} 30 ${nx+c} 16 ${nx+c} 46"/></svg>`:''}</div>`}).join('');
 }
 const newOf=()=>{return ALL.filter(inT).filter(w=>st(w).s===0&&!skipped(w))};
 function renderLearn(){
- const nw=newOf(),now=Date.now(),due=ALL.filter(w=>{const s=st(w);return s.s&&s.due<=now&&!skipped(w)&&(!focused()||inT(w))}).length;
- const tn=S.topic==='all'?'ყველა თემა':S.topic==='b1'?'B1 · უკვე ვიცი':S.topic==='b2'?'♥ B2 · უნდა ვისწავლო':(TOPICS.find(t=>t.id===S.topic)?.name||'ჩემი სიტყვები');
+ const nw=newOf(),now=Date.now(),due=ALL.filter(w=>{const s=st(w);return s.s&&s.due<=now&&!skipped(w)&&(focused()?inT(w):inLev(w))}).length;
+ const tn=S.topic==='all'?(S.lev==='all'?'ყველა თემა':levName(S.lev)+' · ყველა თემა'):S.topic==='b1'?'B1 · უკვე ვიცი':S.topic==='b2'?'♥ B2 · უნდა ვისწავლო':(TOPICS.find(t=>t.id===S.topic)?.name||'ჩემი სიტყვები');
  const k=Math.min(S.set.nw||5,nw.length),next=nw.slice(0,k);
- let nxt='';if(!nw.length){const t=TOPICS.find(t=>ALL.some(w=>w.t===t.id&&st(w).s===0&&!skipped(w)));if(t)nxt=`<button class="go" data-next="${t.id}">შემდეგი თემა: ${esc(t.name)} →</button>`}
+ let nxt='';if(!nw.length){const t=levTopics().find(t=>ALL.some(w=>w.t===t.id&&st(w).s===0&&!skipped(w)));if(t)nxt=`<button class="go" data-next="${t.id}">შემდეგი თემა: ${esc(t.name)} →</button>`;else if(S.lev==='A1'||S.lev==='A2'){const n=S.lev==='A1'?'A2':'BC';nxt=`<button class="go" data-lev="${n}">გადადი დონეზე ${levName(n)} →</button>`}}
  $('#lc').innerHTML=`<div><h2>ისწავლე ახალი სიტყვები</h2><p>${esc(tn)}${favT.has(S.topic)?' · ♥ მონიშნული: '+favT.get(S.topic):''} · ${nw.length?'დარჩა '+nw.length+' ახალი სიტყვა':S.topic==='b1'?'აქ ინახება სიტყვები, რომლებიც ბარათზე „ვიცოდი“-თი მონიშნე':focused()?'ყველა მონიშნული სიტყვა უკვე ნანახია':'ამ თემაში ყველა სიტყვა უკვე ნანახია'}. ჯერ გაეცნობი სიტყვებს სურათით და ხმით, მერე მოკლე ტესტებით დაიმახსოვრებ.</p>
  <div class="btns">${nw.length?`<button class="go" id="goLearn">დაიწყე: ${k} სიტყვა</button>`:nxt}${due?`<button class="rv2" id="goRev">გაიმეორე ${due} სიტყვა</button>`:''}${S.topic!=='all'&&S.topic!=='b1'?'<button class="rv2" id="goFav">♥ '+(S.topic==='b2'?'ნახე':'აირჩიე')+' სიტყვები</button>':''}</div></div>
  <div class="nw">${next.map(w=>`<div><i>${esc(w.pic)}</i><b lang="de">${esc(w.de)}</b><small>${esc(w.ka)}</small></div>`).join('')}</div>`;
@@ -2579,6 +3864,7 @@ $('#pathList').addEventListener('click',e=>{const b=e.target.closest('[data-path
 const YT=[['სამსახური და გასაუბრება','Vorstellungsgespräch Deutsch B2 C1'],['უწყებები','Deutsch lernen Behörde Ausländeramt Gespräch'],['დებატები','Debatte Deutsch C1 argumentieren Redemittel'],['პოლიტიკა','Bundestag einfach erklärt'],['მეცნიერება','Klimawandel einfach erklärt deutsch'],['Nomen-Verb-Verbindungen','Nomen-Verb-Verbindungen C1 Deutsch'],['იდიომები','deutsche Redewendungen Muttersprachler erklären']];
 $('#ytLinks').innerHTML=YT.map(([k,q])=>`<a class="chip" href="https://www.youtube.com/results?search_query=${encodeURIComponent(q)}" target="_blank" rel="noopener">${k} ↗</a>`).join('');
 let dictN=60;
+document.addEventListener('click',e=>{const b=e.target.closest('[data-lev]');if(!b)return;const inBar=!!b.closest('#levels');S.lev=b.dataset.lev;S.topic='all';moreT=moreP=false;dictN=60;saveLocal();renderHome();if(inBar)$('#levels [data-lev="'+S.lev+'"]').focus({preventScroll:true})});
 function renderFavNote(){
  const n=favT.get(S.topic),all=[...favT.values()].reduce((a,b)=>a+b,0);
  $('#favNote').textContent=S.topic==='b1'?'':S.topic==='b2'?'აქ არის ყველა სიტყვა, რომელიც გულით მონიშნე, ყველა თემიდან. „ვიცოდი“-ს რომ დააჭერ, სიტყვა B1-ში გადავა. გულს თუ მოხსნი, B2-დან ამოვა.':S.topic==='all'?(all?'♥ სულ მონიშნულია '+all+' სიტყვა. იმ თემებიდან, სადაც გული გაქვს, მხოლოდ მონიშნული სიტყვები შეგხვდება.':'დააჭირე გულს სიტყვაზე და მისი თემიდან მხოლოდ მონიშნულ სიტყვებს ისწავლი.')
@@ -2589,7 +3875,7 @@ function renderDict(){
  const q=norm($('#dictQ').value||'');const col=['#c9c2b0','#e23d3d','#f59e0b','#eab308','#3b82f6','#16a34a'];
  const list=(q?ALL:ALL.filter(inT)).filter(w=>!q||norm(w.de).includes(q)||w.ka.toLowerCase().includes(q));
  $('#dictC').textContent=list.length+' სიტყვა';const left=list.length-dictN;$('#dictM').hidden=left<=0;$('#dictM').textContent='კიდევ აჩვენე (დარჩა '+left+')';
- $('#dgrid').innerHTML=list.slice(0,dictN).map(w=>`<div class="dw"><span class="p">${esc(w.pic)}</span><span class="de" lang="de"><i class="lv" style="background:${col[st(w).b]}" title="დონე ${st(w).b}"></i>${esc(w.de)}</span><button class="say" data-say="${esc(w.de)}" aria-label="მოისმინე ${esc(w.de)}">▶</button><span class="k">${esc(w.ka)}</span>${favBtn(w)}${isB1(w)?`<div class="rest"><b class="tagB1">B1</b> ვიცი${resting(w)?', გამეორება '+day(new Date(st(w).due)):', გასამეორებელია'} <button data-back="${esc(w.de)}">ამოიღე B1-დან</button></div>`:''}${w.tip?`<div class="tip">${esc(w.tip)}</div>`:''}</div>`).join('')||(S.topic==='b2'&&!q?'<p>B2-ში ახლა სასწავლი სიტყვა არ არის. დააჭირე გულს სიტყვაზე და აქ გადმოვა.</p>':S.topic==='b1'&&!q?'<p>B1 ჯერ ცარიელია. ფლეშ ბარათზე დააჭირე „ვიცოდი“-ს და სიტყვა აქ გადმოვა.</p>':'<p>ვერაფერი მოიძებნა.</p>');
+ $('#dgrid').innerHTML=list.slice(0,dictN).map(w=>`<div class="dw"><span class="p">${esc(w.pic)}</span><span class="de" lang="de"><i class="lv" style="background:${col[st(w).b]}" title="დონე ${st(w).b}"></i>${esc(w.de)}</span><button class="say" data-say="${esc(w.de)}" aria-label="მოისმინე ${esc(w.de)}">▶</button><span class="k">${(q||S.lev==='all'||S.topic==='b1'||S.topic==='b2')&&w.t!=='mine'?`<small class="lvT">${levName(w.l)}</small> `:''}${esc(w.ka)}</span>${favBtn(w)}${isB1(w)?`<div class="rest"><b class="tagB1">B1</b> ვიცი${resting(w)?', გამეორება '+day(new Date(st(w).due)):', გასამეორებელია'} <button data-back="${esc(w.de)}">ამოიღე B1-დან</button></div>`:''}${w.tip?`<div class="tip">${esc(w.tip)}</div>`:''}</div>`).join('')||(S.topic==='b2'&&!q?'<p>B2-ში ახლა სასწავლი სიტყვა არ არის. დააჭირე გულს სიტყვაზე და აქ გადმოვა.</p>':S.topic==='b1'&&!q?'<p>B1 ჯერ ცარიელია. ფლეშ ბარათზე დააჭირე „ვიცოდი“-ს და სიტყვა აქ გადმოვა.</p>':'<p>ვერაფერი მოიძებნა.</p>');
 }
 $('#dictQ').addEventListener('input',()=>{dictN=60;renderDict()});
 $('#dgrid').addEventListener('click',e=>{const b=e.target.closest('[data-back]');if(!b)return;unB1(S.w[b.dataset.back]);saveLocal();renderHome()});

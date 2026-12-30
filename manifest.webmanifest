@@ -1,7 +1,7 @@
 {
   "name": "Learn German with fun",
   "short_name": "Learn German",
-  "description": "თამაშები გერმანულის სასწავლად (B2–C1), ქართული თარგმანით",
+  "description": "თამაშები გერმანულის სასწავლად (A1–C1), ქართული თარგმანით",
   "lang": "ka",
   "start_url": "./",
   "scope": "./",

@@ -1,13 +1,14 @@
 # Learn German with fun · გერმანული თამაშით
 
-უფასო, ღია კოდის აპი B2–C1 დონის გერმანულის სასწავლად ქართულენოვანთათვის.
-A free, open-source app for Georgian speakers learning upper-intermediate and advanced German (B2–C1).
+უფასო, ღია კოდის აპი A1–C1 დონის გერმანულის სასწავლად ქართულენოვანთათვის.
+A free, open-source app for Georgian speakers learning German from beginner to advanced (A1–C1).
 
 **▶ თამაში / Play:** https://pinturikie.github.io/learn-German-with-fun/
 
 ## რა არის შიგნით
 
-- 62 თემა, 2000-ზე მეტი სიტყვა და გამოთქმა: სურათი, ქართული თარგმანი, ხმოვანი გამოთქმა და გერმანული მაგალითები
+- დონის არჩევა: A1 (556 სიტყვა), A2 (670), B2–C1 (2009) ან ყველა ერთად
+- 104 თემა, 3200-ზე მეტი სიტყვა და გამოთქმა: სურათი, ქართული თარგმანი, ხმოვანი გამოთქმა და გერმანული მაგალითები
 - 7 თამაში: ბარათები, ქვიზი, მოსმენა, წყვილები, სიტყვის აწყობა, აკრეფა, სწრაფი რაუნდი
 - ჭკვიანი გამეორება [FSRS](https://github.com/open-spaced-repetition/ts-fsrs) ალგორითმით (იგივე, რასაც Anki იყენებს)
 - რაც უკვე იცი, კატეგორიაში „B1 · უკვე ვიცი“ გადადის და 2 კვირა აღარ გამოჩნდება, რომ მხოლოდ უცნობი სიტყვები ისწავლო
@@ -24,7 +25,7 @@ A free, open-source app for Georgian speakers learning upper-intermediate and ad
 ## How it works (for developers)
 
 A single static page, no build step: `index.html` holds the vocabulary (`TOPICS`), styles and game logic.
-Add words by editing the `TOPICS` lines: `Deutsch | ქართული | emoji | German example or note`. Nouns carry their article. Pronunciation is audio only.
+Add words by editing the `TOPICS` lines: `Deutsch | ქართული | emoji | German example or note`. Nouns carry their article. A topic's `lv` is its level (`A1` or `A2`; none means B2–C1). Pronunciation is audio only.
 Do not rename an existing German headword: saved progress is keyed by it.
 
 - `manifest.webmanifest`, `sw.js`, `icons/`: installable PWA with offline cache (bump `CACHE` in `sw.js` on every release)
